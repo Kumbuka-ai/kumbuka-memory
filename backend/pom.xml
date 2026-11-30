@@ -115,7 +115,7 @@
         <nullaway.version>0.14.2</nullaway.version>
         <jspecify.version>1.0.0</jspecify.version>
         <!-- The permission check: contract and Quarkus binding, released together. -->
-        <kumbuka-security.version>0.13.0</kumbuka-security.version>
+        <kumbuka-security.version>0.14.0</kumbuka-security.version>
     </properties>
 
     <dependencyManagement>
