@@ -72,7 +72,9 @@ when it can raise a reason the catalogue does not declare.
 
 Both surfaces are authenticated the same way: a bearer token validated by this
 service, the acting identity derived from its `sub` claim and never from an
-argument. What a caller may do is the platform's read contract, per scope.
+argument. Every verb method requires a permission, granted by the roles the
+token carries; which role grants which, and how a refusal is answered, is in
+[docs/roles-and-permissions.md](docs/roles-and-permissions.md).
 
 What the assistant surface does not do yet: it offers no discovery of its
 authorization server, so a client has to be configured with a token rather
