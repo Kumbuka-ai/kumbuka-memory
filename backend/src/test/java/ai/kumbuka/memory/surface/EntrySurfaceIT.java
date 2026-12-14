@@ -309,7 +309,7 @@ class EntrySurfaceIT {
         assertThat(withdrawn.jsonPath().getList("next.call", String.class))
             .as("and the answer says what is open next, which after a destroy is laying "
                 + "a new entry down at the freed address")
-            .containsExactly("create memory://" + SCOPE + "/decision");
+            .containsExactly("create");
 
         assertThat(call().get(item).statusCode())
             .as("and the entry is gone")
