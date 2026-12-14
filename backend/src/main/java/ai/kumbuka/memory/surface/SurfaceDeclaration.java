@@ -71,6 +71,21 @@ public final class SurfaceDeclaration {
     public static final String SHAPE_VERSION = "3";
 
     /**
+     * The kinds of object of this service that carry rules for their readers
+     * (C5.8): an entry of type constraint, an entry of type convention, and
+     * the digest. Each name is the kind as the vocabulary writes it (C7.6),
+     * followed by a colon and the type where only some types of the kind
+     * carry rules.
+     *
+     * <p>The list says which objects carry rules, not that their delivery is
+     * recorded: the service does not yet write the delivery record of C28.2
+     * when a delegated identity reads one of them. That is a gap of C28.2 and
+     * no reason for a shorter list.
+     */
+    public static final List<String> RULE_CARRYING =
+        List.of("entry:constraint", "entry:convention", "digest");
+
+    /**
      * The most characters a call's description may carry. A description over
      * it refuses the start ({@link DeclarationGuard}), and with it every test
      * that boots the service.
@@ -166,6 +181,7 @@ public final class SurfaceDeclaration {
         declaration.put("technical_address_form", "memory://<uuid>");
         declaration.put("effect_classes",
             Arrays.stream(EffectClass.values()).map(Enum::name).toList());
+        declaration.put("rule_carrying", RULE_CARRYING);
         declaration.put("calls", callsAsMaps());
         declaration.put("reasons", reasonsAsMaps());
         Map<String, Object> versioned = new LinkedHashMap<>();

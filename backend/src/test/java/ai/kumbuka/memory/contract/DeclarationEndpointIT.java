@@ -144,6 +144,13 @@ class DeclarationEndpointIT {
     }
 
     @Test
+    void the_declaration_names_the_rule_carrying_kinds_of_the_contract() {
+        assertThat(fetch(PATH).getList("rule_carrying", String.class))
+            .as("the kinds that carry rules for their readers, as C5.8 names them for memory")
+            .containsExactlyElementsOf(DeclarationTranscript.RULE_CARRYING);
+    }
+
+    @Test
     void the_declaration_is_versioned_and_served_at_its_path_alone() {
         JsonPath served = fetch(PATH);
         String version = served.getString("version");

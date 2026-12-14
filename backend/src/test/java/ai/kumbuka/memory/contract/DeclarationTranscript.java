@@ -177,6 +177,13 @@ final class DeclarationTranscript {
     static final List<String> ENTRY_FIELDS = List.of("scope", "key", "type", "content",
         "reference", "state", "private", "created_at", "updated_at", "tags");
 
+    /**
+     * The kinds of object that carry rules for their readers, as C5.8 of the
+     * contract names them for memory (platform-specs, as of 2026-12-14).
+     */
+    static final List<String> RULE_CARRYING = List.of("entry:constraint",
+        "entry:convention", "digest");
+
     /** The page size's bounds, as section 5 of the contract states them. */
     static final Map<String, Integer> PAGE_SIZE_BOUNDS = Map.of("minimum", 1, "maximum", 200);
 
