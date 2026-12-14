@@ -37,8 +37,10 @@ Each names what changed on the wire or in operation and what to do about it.
   A key sent empty (an `Idempotency-Key` header with no value, or
   `idempotency_key: ""`) is such a key and is refused, where it was taken as no
   key. No key is only the header left out, or the argument left out or `null`.
-  A key of spaces is a key: held as sent, not trimmed, where it was taken as no
-  key.
+  A key of spaces in `idempotency_key` is a key: held as sent, not trimmed,
+  where it was taken as no key. A header value carries no surrounding
+  whitespace (RFC 9110), so an `Idempotency-Key` header of spaces arrives
+  empty and is refused.
 - **An unreadable cursor is refused before the scope.** `query` and
   `memory_query` with an `after` that is no cursor answer `CURSOR_MALFORMED`
   400 on a scope the caller cannot see as on one it can, where they answered

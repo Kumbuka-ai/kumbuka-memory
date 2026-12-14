@@ -26,6 +26,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
 import io.quarkus.security.Authenticated;
+import io.vertx.core.http.HttpServerRequest;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.GET;
@@ -236,7 +237,7 @@ public class EntryResource {
     @Path("{scope}/{selector}")
     public Response collectionPost(@PathParam("scope") String scope,
                                    @PathParam("selector") String segment,
-                                   @HeaderParam(IDEMPOTENCY_KEY) @Nullable String idempotencyKey,
+                                   @Context HttpServerRequest request,
                                    @Context UriInfo uri,
                                    String body) {
         CustomMethod.split(segment, CustomMethod.Depth.COLLECTION).ifPresent(at -> {
@@ -254,7 +255,7 @@ public class EntryResource {
             call.aimsAt(EntryAddress.ofKey(scope, key).canonical());
         }
         VerbSurface.Answer answer = verbs.create(caller.current(), scope, segment, values,
-            IdempotencyKey.of(idempotencyKey));
+            idempotencyKeyOf(request));
 
         return tagged(Response
             .created(UriBuilder.fromResource(EntryResource.class)
@@ -474,6 +475,19 @@ public class EntryResource {
         if (!uri.getQueryParameters().isEmpty()) {
             throw MemoryException.undeclared(List.of());
         }
+    }
+
+    /**
+     * The idempotency key out of its header, read from the request itself.
+     *
+     * <p>{@code @HeaderParam} hands an empty header value over as no header,
+     * and an empty key is a key of the wrong form, not an absent one (C10.4):
+     * only a header left out is no key. The value carries no leading or
+     * trailing whitespace (RFC 9110, section 5.5), so a header of spaces
+     * arrives empty.
+     */
+    private static IdempotencyKey idempotencyKeyOf(HttpServerRequest request) {
+        return IdempotencyKey.of(request.headers().get(IDEMPOTENCY_KEY));
     }
 
     /**

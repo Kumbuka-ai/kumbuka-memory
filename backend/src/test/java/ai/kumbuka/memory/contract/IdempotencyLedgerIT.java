@@ -34,10 +34,11 @@ import static org.assertj.core.api.Assertions.assertThat;
  * holds what needs the ledger's rows: a key is held for 24 hours, refused
  * within them and free after them, its row replaced in place; and a create
  * without a key spends none. It holds as well the edge of the form the probe
- * does not send: a key sent empty is refused on both surfaces, and a key of
- * spaces is a key. The refusal carries the marked key nowhere
- * (C8.8), which is where {@code RefusalValueConformanceIT} finds
- * {@code IDEMPOTENCY_KEY_REUSED} raised.
+ * does not send: a key sent empty is refused on both surfaces, a header of
+ * spaces arrives empty, and a key of spaces on MCP is a key. The refusal
+ * carries the marked key nowhere (C8.8), which is where
+ * {@code RefusalValueConformanceIT} finds {@code IDEMPOTENCY_KEY_REUSED}
+ * raised.
  */
 @QuarkusTest
 @QuarkusTestResource(value = SubstrateDatabaseResource.class, restrictToAnnotatedClass = true)
@@ -118,11 +119,7 @@ class IdempotencyLedgerIT {
 
     @Test
     void over_mcp_an_empty_key_is_refused_as_invalid() {
-        Mcp.Result answer = Mcp.call("memory_create", Mcp.args("scope", SCOPE,
-            "selector", "decision",
-            "fields", Map.of("key", "decision.storage-engine", "type", "decision",
-                "content", "the first text"),
-            "idempotency_key", ""));
+        Mcp.Result answer = mcpCreate("");
         assertThat(answer.isError()).as("%s", answer).isTrue();
         assertThat(answer.reason()).as("%s", answer).isEqualTo("ARGUMENT_INVALID");
         assertThat(SurfaceFixture.countRows(ENTRIES)).as("nothing is laid down").isZero();
@@ -133,32 +130,54 @@ class IdempotencyLedgerIT {
     /**
      * A key of three spaces is three printable ASCII characters (0x20 is
      * printable), so it is a key: held as sent, neither dropped nor trimmed,
-     * and a repeat under it answers the first result.
+     * and a repeat under it answers the first result. Sent on MCP, where an
+     * argument carries its value whole.
      */
     @Test
-    void over_rest_a_key_of_spaces_is_held_and_a_repeat_answers_the_first_result() {
+    void over_mcp_a_key_of_spaces_is_held_and_a_repeat_answers_the_first_result() {
         String spaces = "   ";
-        Response first = restCreate(spaces, "the first text");
-        Response repeat = restCreate(spaces, "the first text");
+        Mcp.Result first = mcpCreate(spaces);
+        Mcp.Result repeat = mcpCreate(spaces);
 
-        assertThat(first.statusCode()).as(first.asString()).isEqualTo(201);
-        assertThat(repeat.statusCode())
+        assertThat(first.isError()).as("%s", first).isFalse();
+        assertThat(repeat.isError())
             .as("a repeat under a held key answers the first result, not ADDRESS_OCCUPIED: %s",
-                repeat.asString())
-            .isEqualTo(201);
-        assertThat(repeat.jsonPath().getString("address"))
-            .isEqualTo(first.jsonPath().getString("address"));
-        assertThat(repeat.jsonPath().getString("conflict_token"))
-            .isEqualTo(first.jsonPath().getString("conflict_token"));
+                repeat)
+            .isFalse();
+        assertThat(repeat.structured().get("address"))
+            .isEqualTo(first.structured().get("address"));
+        assertThat(repeat.structured().get("conflict_token"))
+            .isEqualTo(first.structured().get("conflict_token"));
         assertThat(SurfaceFixture.countRows(ENTRIES)).isEqualTo(1);
         assertThat(SurfaceFixture.countRows("SELECT count(*) FROM memory.idempotency_key "
             + "WHERE idempotency_key = '" + spaces + "'"))
             .as("the key is held as sent, untrimmed").isEqualTo(1);
     }
 
+    /**
+     * A header value carries no leading or trailing whitespace (RFC 9110,
+     * section 5.5), so a header of spaces arrives empty and is refused as the
+     * empty key is.
+     */
+    @Test
+    void over_rest_a_header_of_spaces_arrives_empty_and_is_refused_as_invalid() {
+        Response answer = restCreate("   ", "the first text");
+        assertThat(answer.statusCode()).as(answer.asString()).isEqualTo(400);
+        assertThat(answer.jsonPath().getString("reason")).as(answer.asString())
+            .isEqualTo("ARGUMENT_INVALID");
+        assertThat(SurfaceFixture.countRows(ENTRIES)).as("nothing is laid down").isZero();
+    }
+
     // ======================================================================
     // The calls and the check
     // ======================================================================
+
+    private static Mcp.Result mcpCreate(String key) {
+        return Mcp.call("memory_create", Mcp.args("scope", SCOPE, "selector", "decision",
+            "fields", Map.of("key", "decision.storage-engine", "type", "decision",
+                "content", "the first text"),
+            "idempotency_key", key));
+    }
 
     private static Response restCreate(String key, String content) {
         return SurfaceFixture.call().header(HEADER, key)
