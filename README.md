@@ -120,9 +120,10 @@ it is a precondition, and only one of the two ever leaves a window.
 Readiness is the one worth asking: the datasource extension contributes a
 check to it, so `UP` means the service reached the database **as its own
 unprivileged role** — a rotated password, a missing `CONNECT` or an absent
-role all show up there. `HealthEndpointIT` asserts the datasource check is
-named in the payload, because without it the route answers `UP` with an empty
-check list and an orchestrator would release a dependent on that answer.
+role all show up there. The conformance kit's `HealthAndWhoamiProbe` asserts,
+against the image, that the datasource check is named in the payload, because
+without it the route answers `UP` with an empty check list and an orchestrator
+would release a dependent on that answer.
 
 **The port is not published at the edge.** It is reachable on the stack's
 internal network and from nowhere else. It carries both caller surfaces as well

@@ -28,6 +28,15 @@ import static org.assertj.core.api.Assertions.assertThat;
  * A2 and A3 — what a caller may not see is indistinguishable from what is not
  * there, on both address forms and down to the bytes.
  *
+ * <p>The canonical address of another tenant's scope, an absent address and
+ * the scope a member of the tenant holds no grant in answer one
+ * {@code NOT_FOUND}, byte for byte, as the conformance kit's
+ * {@code NotFoundIdentityProbe} and {@code ScopeIsolationProbe} measure
+ * against the image. This class holds what they cannot name: the technical
+ * address {@code memory://<uuid>}, the private scope this service keeps per
+ * tenant with its rows held per author, and the platform's own wording of the
+ * refusal.
+ *
  * <h2>Why byte-identical and not merely "both 404"</h2>
  *
  * A code that matches while a message differs is an oracle just the same: a
@@ -60,7 +69,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 @QuarkusTest
 @QuarkusTestResource(value = SubstrateDatabaseResource.class, restrictToAnnotatedClass = true)
-class IsolationIT {
+class PrivateAndTechnicalAddressIT {
 
     private static final String FOREIGN_KEY = "decision.beta-storage";
     private static final String PRIVATE_KEY = "decision.my-own-note";
@@ -100,37 +109,29 @@ class IsolationIT {
 
     @Test
     @TestSecurity(user = SubstrateDatabaseResource.PROBE_SUBJECT, roles = "owner")
-    void a_foreign_tenants_entry_is_not_found_on_both_address_forms_byte_for_byte() {
+    void a_foreign_tenants_entry_is_not_found_by_its_technical_address_byte_for_byte() {
         UUID foreign = SurfaceFixture.plant(new SurfaceFixture.Planted(
             SubstrateDatabaseResource.OTHER_TENANT_ID,
             SubstrateDatabaseResource.OTHER_TENANT_SCOPE_ID,
             false, SubstrateDatabaseResource.OTHER_TENANT_SUBJECT,
             "decision", FOREIGN_KEY, "the other estate's decision", Instant.now()));
 
-        Response canonical = call().get(API + "/"
-            + SubstrateDatabaseResource.OTHER_TENANT_SCOPE_SLUG + "/decision/beta-storage");
         Response technical = call().get(API + "/" + foreign);
         Response absent = call().get(API + "/"
             + SubstrateDatabaseResource.PROBE_SCOPE_SLUG + "/decision/nothing-at-all");
 
-        assertThat(canonical.statusCode()).isEqualTo(404);
         assertThat(technical.statusCode()).isEqualTo(404);
-
-        assertThat(canonical.asString())
-            .as("A2: an entry of another tenant answers exactly what an address naming "
-                + "nothing answers. The scope is in another estate, the row is behind a "
-                + "policy, and neither fact reaches the caller")
-            .isEqualTo(absent.asString());
         assertThat(technical.asString())
-            .as("and the technical address, where no scope is checked before the row is "
-                + "looked for, arrives at the same bytes by a different route")
+            .as("A2: the technical address of another tenant's entry, where no scope is "
+                + "checked before the row is looked for, answers exactly what an address "
+                + "naming nothing answers. The row is behind a policy, and that fact does "
+                + "not reach the caller")
             .isEqualTo(absent.asString());
 
-        theMessageIsThePlatformsOwn(canonical,
-            "and the text those bytes carry is the platform's own. The comparisons "
+        theMessageIsThePlatformsOwn(technical,
+            "and the text those bytes carry is the platform's own. The comparison "
                 + "above would hold just as well for a message this service invented, "
                 + "and a caller reading one would know which hop answered");
-        theMessageIsThePlatformsOwn(technical, "on the technical address as well");
         theMessageIsThePlatformsOwn(absent,
             "and on the address that names nothing — the answer the other two are "
                 + "held against, so its own text has to be checked, not assumed");

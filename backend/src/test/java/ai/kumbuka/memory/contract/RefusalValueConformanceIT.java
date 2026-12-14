@@ -48,9 +48,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * {@code ACTOR_UNKNOWN} is raised by a token without a subject; the caller
  * sends no value it could repeat. {@code UNEXPECTED_FAILURE} needs a failure
- * injected into the service, and {@code UnexpectedFailureIT} raises it and
+ * injected into the service, and {@code PlantedFailureIT} raises it and
  * holds its message free of the address and the scope the call sent. {@code
- * IDEMPOTENCY_KEY_REUSED} needs a key spent first, and {@code IdempotencyIT}
+ * IDEMPOTENCY_KEY_REUSED} needs a key spent first, and {@code IdempotencyLedgerIT}
  * raises it with a marked key that no answer gives back.
  *
  * <h2>One member of data that carries an address</h2>

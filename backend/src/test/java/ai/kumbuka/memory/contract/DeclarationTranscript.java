@@ -18,7 +18,7 @@ import java.util.Map;
  * <p>Written from the contract copy, the router's catalogue and the dispatch
  * that asked for the declaration, and never from the code that serves it.
  * This file imports nothing from the production packages, and
- * {@link DeclarationEndpointIT} holds that: an expectation drawn from the
+ * {@link DeclarationTranscriptionIT} holds that: an expectation drawn from the
  * artefact it checks is internally consistent and proves nothing. Where the
  * served declaration and this transcription differ, one of them is wrong, and
  * the difference is the finding.

@@ -53,6 +53,16 @@ import static org.assertj.core.api.Assertions.assertThat;
  * message, and where it has a cause, a second one there, and neither may be
  * found in what the log received.
  *
+ * <p>The failures are planted in the process, by CDI alternatives: a
+ * withdrawal and an identity that break, a commit and a second read that
+ * fail. The conformance kit's {@code UnexpectedFailureProbe} forces its
+ * failure from outside, by stopping the database under the image; in this
+ * service that failure ends in the permission check's source of facts, which
+ * answers 401 before an adapter is reached (a defect of
+ * kumbuka-security-quarkus, reported with the kit's adoption). The planted
+ * failures reach the adapters' catch-all, the failing commit and second read
+ * among them, which no black-box form reaches.
+ *
  * <p>RED STATE, observed 2026-10-29 with the REST catch-all unregistered: the
  * withdrawal that fails below the generic surface answered without the
  * envelope, so {@link #over_rest_an_unexpected_failure_answers_500_with_a_reference}
@@ -61,8 +71,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 @QuarkusTest
 @QuarkusTestResource(value = SubstrateDatabaseResource.class, restrictToAnnotatedClass = true)
-@TestProfile(UnexpectedFailureIT.BrokenEdition.class)
-class UnexpectedFailureIT {
+@TestProfile(PlantedFailureIT.BrokenEdition.class)
+class PlantedFailureIT {
 
     /**
      * An edition whose withdrawal breaks, an identity that breaks for one

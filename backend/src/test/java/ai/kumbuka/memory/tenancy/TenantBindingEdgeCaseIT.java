@@ -216,8 +216,9 @@ class TenantBindingEdgeCaseIT {
                 + "it was never written for")
             .isFalse();
 
-        // This service registers ONE callback, and the configuration is
-        // asserted to name exactly it — see MigrationCallbackWitnessIT. There
+        // This service registers ONE callback, and that it is registered at
+        // all is witnessed in the image by the conformance kit's
+        // MigrationCallbackWitnessProbe, which sees the binding. There
         // is no ownership callback: the migrator keeps what it creates and V2
         // enumerates the runtime role's privileges instead.
 

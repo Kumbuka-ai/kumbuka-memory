@@ -417,7 +417,7 @@ public class SubstrateDatabaseResource implements QuarkusTestResourceLifecycleMa
         // The platform's role reaches its own schema. The foreign key from the
         // tag to its scope is checked as the owner of platform.tag, and that
         // check needs USAGE on the schema the table sits in: without it a
-        // scope cannot be deleted at all (measured: ForeignTenantCursorIT).
+        // scope cannot be deleted at all (measured with the service's former cursor guard).
         s.execute("GRANT USAGE ON SCHEMA " + PLATFORM_SCHEMA + " TO " + PLATFORM_ROLE);
         s.execute("""
             CREATE TABLE IF NOT EXISTS platform.tag (

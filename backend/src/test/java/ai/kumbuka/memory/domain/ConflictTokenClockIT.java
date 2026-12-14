@@ -35,6 +35,13 @@ import static org.assertj.core.api.Assertions.assertThat;
  * the one that lays it down, and left as it is by a write that changes nothing
  * (C10.1, C20.1, DEC-0041).
  *
+ * <p>The token on the wire -- one value on both surfaces and in the entity
+ * tag, at microsecond precision, rising with each change, kept by a change
+ * that changes nothing, and the two refusals of a missing and a stale one --
+ * is measured by the conformance kit's {@code ConflictTokenProbe} against the
+ * image. This class holds what needs the clock held still or set back, which
+ * no black-box form can do.
+ *
  * <p>The clock is the test's: {@link SettableClock} holds one instant, so two
  * writes fall into the same microsecond by construction and the expected
  * tokens are written here from that instant, not read from the service. Each
@@ -49,14 +56,13 @@ import static org.assertj.core.api.Assertions.assertThat;
  * <p>RED STATE, observed on the tree before the clock (memory {@code
  * 482a26b}): the token of a new entry was the database's transaction time and
  * that of an update the platform clock, so the first assertion of each case
- * that sets the clock failed; the write that changes nothing kept its token
- * there too, as it must.
+ * that sets the clock failed.
  */
 @QuarkusTest
 @TestProfile(SettableClock.Profile.class)
 @QuarkusTestResource(value = SubstrateDatabaseResource.class, restrictToAnnotatedClass = true)
 @TestSecurity(user = SubstrateDatabaseResource.PROBE_SUBJECT, roles = "owner")
-class ConflictTokenIT {
+class ConflictTokenClockIT {
 
     private static final UUID TENANT = UUID.fromString(SubstrateDatabaseResource.TENANT_ID);
     private static final Actor PROBE = new Actor(SubstrateDatabaseResource.PROBE_SUBJECT);
@@ -127,20 +133,6 @@ class ConflictTokenIT {
             .as("a clock set back moves the token past the last one, never to the clock")
             .isEqualTo(token(later.plus(1, ChronoUnit.MICROS)));
         assertThat(read().conflictToken()).isEqualTo(back.conflictToken());
-    }
-
-    @Test
-    void a_write_that_changes_nothing_keeps_the_token() {
-        EntryView created = create("unchanged");
-        clock.set(T.plusSeconds(5));
-
-        EntryView same = rewrite(created, "unchanged");
-
-        assertThat(same.conflictToken())
-            .as("the content written is the content stored: nothing changed, neither does "
-                + "the token")
-            .isEqualTo(created.conflictToken());
-        assertThat(read().conflictToken()).isEqualTo(created.conflictToken());
     }
 
     @Test

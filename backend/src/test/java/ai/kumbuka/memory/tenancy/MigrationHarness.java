@@ -13,14 +13,12 @@ import org.testcontainers.containers.PostgreSQLContainer;
  * An empty PostgreSQL of the production major, for a probe that drives the
  * migration set without the service.
  *
- * <p>Three probes need a database of their own and cannot use the ordinary
- * test datasource. {@link MigrationCallbackWitnessIT} varies which callbacks
- * are registered, which is build-time configuration a running application
- * cannot change. {@code ServiceRoleAttributeGuardIT} stages a service role
- * with the attributes the migration must refuse, which a booted service would
- * already have migrated past. {@link MigrationSurvivalIT} stops the chain at
- * the last migration of the previous image, which a booted service has run
- * to its end. All three run Flyway directly, against this container.
+ * <p>Two probes need a database of their own and cannot use the ordinary
+ * test datasource. {@link MigrationBindingTraceIT} registers the callbacks
+ * itself, which is build-time configuration a running application cannot
+ * change. {@link MigrationSurvivalIT} stops the chain at the last migration
+ * of the previous image, which a booted service has run to its end. Both run
+ * Flyway directly, against this container.
  *
  * <p>The one class of the test tree that starts a database container apart
  * from {@link SubstrateDatabaseResource} (C22.3): an integration test that

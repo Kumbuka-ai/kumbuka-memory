@@ -44,7 +44,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * channel V8 admits, and the delete of this edition's withdrawal.
  *
  * <p>Plain JUnit and a container of its own, as {@code
- * MigrationCallbackWitnessIT}: the application's database is migrated to the
+ * MigrationBindingTraceIT}: the application's database is migrated to the
  * end when it boots, so a state before the migrations is only reachable in a
  * database nobody else migrated.
  */

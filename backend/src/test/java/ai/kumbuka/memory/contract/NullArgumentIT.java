@@ -47,8 +47,17 @@ import static org.assertj.core.api.Assertions.assertThat;
  * be refused as unknown and turn this probe red.
  *
  * <p>The generic surface is held over the bodies it takes: {@code fields}
- * and each value under it on create and update, and {@code types} on a
+ * and each value under it on create, and {@code types} and {@code tags} on a
  * digest. A query parameter cannot be {@code null}.
+ *
+ * <p>The conformance kit's {@code NullIsAbsentProbe} holds the rule against
+ * the image for the calls of its probe fixture: every optional argument of
+ * {@code memory_create} and every member of {@code memory_update}, on MCP, the
+ * members of the update's REST body, and the required argument of
+ * {@code memory_read}. This class holds the rest of the service's calls: the
+ * arguments of {@code memory_withdraw}, {@code memory_query},
+ * {@code memory_digest} and the two tag calls, and the bodies of
+ * {@code create} and {@code digest} on the generic surface.
  *
  * <p>The red run, observed on 2026-10-15 before this change: on the generic
  * surface a create whose {@code key} was {@code null} answered
@@ -61,13 +70,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 @QuarkusTestResource(value = SubstrateDatabaseResource.class, restrictToAnnotatedClass = true)
 @TestSecurity(user = SubstrateDatabaseResource.PROBE_SUBJECT, roles = "owner")
 @CounterProbe
-class NullIsAbsentIT {
+class NullArgumentIT {
 
     private static final String SCOPE = SubstrateDatabaseResource.PROBE_SCOPE_SLUG;
     private static final String KEY = "convention.branch-names";
     private static final String ADDRESS = "memory://" + SCOPE + "/convention/branch-names";
-    private static final String ITEM = SurfaceFixture.API + "/" + SCOPE
-        + "/convention/branch-names";
 
     /** What a write changes between two otherwise identical calls. */
     private static final Set<String> VOLATILE = Set.of("conflict_token", "created_at",
@@ -87,10 +94,16 @@ class NullIsAbsentIT {
     // The assistant surface
     // ======================================================================
 
+    /** The tools whose arguments the conformance kit's probe holds; see the class. */
+    private static final Set<String> PROBED_BY_THE_KIT = Set.of("create", "read", "update");
+
     @Test
     void every_argument_of_every_tool_answers_alike_as_null_and_left_out() {
         List<String> differing = new ArrayList<>();
         for (String tool : Contract.tools()) {
+            if (PROBED_BY_THE_KIT.contains(tool.substring(tool.indexOf('_') + 1))) {
+                continue;
+            }
             Contract.Arguments declared = Contract.argumentsOf(tool);
             for (String name : declared.top().keySet()) {
                 compare(tool, name, false, differing);
@@ -105,13 +118,6 @@ class NullIsAbsentIT {
         assertThat(differing)
             .as("null and absence are one thing (DEC-0043 R17)")
             .isEmpty();
-    }
-
-    @Test
-    void a_required_argument_sent_as_null_is_refused_as_missing() {
-        Mcp.Result refused = Mcp.call(Contract.toolFor("read"), args("address", null));
-        assertThat(refused.reason()).isEqualTo("ARGUMENT_MISSING");
-        assertThat(refused.strings("data.offenders")).containsExactly("address");
     }
 
     private void compare(String tool, String name, boolean underFields, List<String> into) {
@@ -200,12 +206,6 @@ class NullIsAbsentIT {
         }
         same("create fields", differing, body -> SurfaceFixture.call()
             .body(body ? "{\"fields\":null}" : "{}").post(collection));
-        for (String name : List.of("content", "type", "reference")) {
-            same("update fields." + name, differing, body -> SurfaceFixture.call()
-                .header("If-Match", etag()).body(updateBody(name, body)).patch(ITEM));
-        }
-        same("update fields", differing, body -> SurfaceFixture.call()
-            .header("If-Match", etag()).body(body ? "{\"fields\":null}" : "{}").patch(ITEM));
         same("digest types", differing, body -> SurfaceFixture.call()
             .body(body ? "{\"types\":null}" : "{}").post(digest));
         same("digest tags", differing, body -> SurfaceFixture.call()
@@ -244,11 +244,6 @@ class NullIsAbsentIT {
             "content", "tabs", "reference", "https://example.org/tabs"}, nulled, sendNull);
     }
 
-    private static String updateBody(String nulled, boolean sendNull) {
-        return body(new String[] {"content", "changed", "type", "decision",
-            "reference", "https://example.org/changed"}, nulled, sendNull);
-    }
-
     /** A body under fields, with one value null or left out. */
     private static String body(String[] namesAndValues, String nulled, boolean sendNull) {
         List<String> kept = new ArrayList<>();
@@ -277,10 +272,6 @@ class NullIsAbsentIT {
     private static String token() {
         return Mcp.call(Contract.toolFor("read"), args("address", ADDRESS))
             .string("conflict_token");
-    }
-
-    private static String etag() {
-        return SurfaceFixture.call().get(ITEM).header("ETag");
     }
 
     @SuppressWarnings("unchecked")

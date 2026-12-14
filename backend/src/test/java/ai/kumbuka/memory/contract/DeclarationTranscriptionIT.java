@@ -14,7 +14,6 @@ import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.security.TestSecurity;
 import io.restassured.http.ContentType;
 import io.restassured.path.json.JsonPath;
-import io.restassured.response.Response;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -32,7 +31,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  * its name on the REST surface, its effect class in the router's names, its
  * arguments with type, requiredness, default and the values of a fixed set,
  * the shape of its answer, the reasons a refusal may name, and its texts; and
- * the whole carries a version. Every expectation comes from
+ * the whole carries a version. The version's form and the one path the
+ * declaration is served at are measured by the conformance kit's
+ * {@code DeclarationAccessProbe} against the image. Every expectation comes from
  * {@link DeclarationTranscript} or from the contract copy, neither of which
  * imports anything from the production packages: all three classes are
  * marked {@link CounterProbe}, and {@code CounterProbeIndependenceProbe} holds
@@ -49,15 +50,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 @QuarkusTestResource(value = SubstrateDatabaseResource.class, restrictToAnnotatedClass = true)
 @TestSecurity(user = SubstrateDatabaseResource.PROBE_SUBJECT, roles = "owner")
 @CounterProbe
-class DeclarationEndpointIT {
+class DeclarationTranscriptionIT {
 
     private static final String PATH = "/api/declaration";
-
-    /** The two paths that served the declaration beside its own until the breaking step. */
-    private static final List<String> RETIRED = List.of("/api", "/mcp/declaration");
-
-    /** A path no route of the service carries. */
-    private static final String UNKNOWN_PATH = "/api/probe-scope/decision/storage-engine/more";
 
     @Test
     void every_verb_carries_what_the_transcription_says() {
@@ -148,30 +143,6 @@ class DeclarationEndpointIT {
         assertThat(fetch(PATH).getList("rule_carrying", String.class))
             .as("the kinds that carry rules for their readers, as C5.8 names them for memory")
             .containsExactlyElementsOf(DeclarationTranscript.RULE_CARRYING);
-    }
-
-    @Test
-    void the_declaration_is_versioned_and_served_at_its_path_alone() {
-        JsonPath served = fetch(PATH);
-        String version = served.getString("version");
-        assertThat(version).as("a version over the content").startsWith("sha256:")
-            .hasSize("sha256:".length() + 64);
-        assertThat(fetch(PATH).getString("version"))
-            .as("an unchanged declaration keeps its version").isEqualTo(version);
-
-        Response unknown = given().accept(ContentType.JSON).get(UNKNOWN_PATH);
-        assertThat(unknown.statusCode()).isEqualTo(404);
-        for (String retired : RETIRED) {
-            Response answer = given().accept(ContentType.JSON).get(retired);
-            assertThat(answer.statusCode())
-                .as("%s served the declaration until the router bound it at %s, and is "
-                    + "retired in memory's breaking step (C5.1): %s", retired, PATH,
-                    answer.asString())
-                .isEqualTo(404);
-            assertThat(answer.asString())
-                .as("%s answers what every unknown path answers, byte for byte", retired)
-                .isEqualTo(unknown.asString());
-        }
     }
 
     // ======================================================================

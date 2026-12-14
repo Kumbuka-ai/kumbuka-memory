@@ -113,78 +113,6 @@ exceptions:
     target: memory.digest_preference
     reason: The policy digest_preference_platform_default of V5 names the null tenant and not the binding, by design; it is FOR SELECT, so it admits no write, and the tenant policy of V4 holds every other row (PlatformDefaultRowIT).
 
-  # --- The service's guards a black-box probe of the kit replaces. They run
-  # --- against a database or a realm and stay until the second part of the
-  # --- adoption runs the kit's black-box probes in their place.
-  - guard: CopiedProbeProbe
-    target: ai.kumbuka.memory.boundary.HealthEndpointIT
-    reason: Replaced by the kit's black-box probe in the second part of the adoption.
-  - guard: CopiedProbeProbe
-    target: ai.kumbuka.memory.boundary.MissingGrantProbeIT
-    reason: Replaced by the kit's black-box probe in the second part of the adoption.
-  - guard: CopiedProbeProbe
-    target: ai.kumbuka.memory.boundary.ServiceRoleAttributeGuardIT
-    reason: Replaced by the kit's black-box probe in the second part of the adoption.
-  - guard: CopiedProbeProbe
-    target: ai.kumbuka.memory.boundary.ServiceRoleConformanceIT
-    reason: Replaced by the kit's black-box probe in the second part of the adoption.
-  - guard: CopiedProbeProbe
-    target: ai.kumbuka.memory.boundary.ServiceRolePrivilegeIT
-    reason: Replaced by the kit's black-box probes in the second part of the adoption.
-  - guard: CopiedProbeProbe
-    target: ai.kumbuka.memory.contract.CheckOrderConformanceIT
-    reason: Replaced by the kit's black-box probes in the second part of the adoption.
-  - guard: CopiedProbeProbe
-    target: ai.kumbuka.memory.contract.DeclarationEndpointIT
-    reason: Replaced by the kit's black-box probe in the second part of the adoption.
-  - guard: CopiedProbeProbe
-    target: ai.kumbuka.memory.contract.IdempotencyIT
-    reason: Replaced by the kit's black-box probe in the second part of the adoption.
-  - guard: CopiedProbeProbe
-    target: ai.kumbuka.memory.contract.McpProtocolIT
-    reason: Replaced by the kit's black-box probe in the second part of the adoption.
-  - guard: CopiedProbeProbe
-    target: ai.kumbuka.memory.contract.NotFoundIdentityIT
-    reason: Replaced by the kit's black-box probe in the second part of the adoption.
-  - guard: CopiedProbeProbe
-    target: ai.kumbuka.memory.contract.NullIsAbsentIT
-    reason: Replaced by the kit's black-box probe in the second part of the adoption.
-  - guard: CopiedProbeProbe
-    target: ai.kumbuka.memory.contract.RequestIdIT
-    reason: Replaced by the kit's black-box probe in the second part of the adoption.
-  - guard: CopiedProbeProbe
-    target: ai.kumbuka.memory.contract.SerialisationIT
-    reason: Replaced by the kit's black-box probe in the second part of the adoption.
-  - guard: CopiedProbeProbe
-    target: ai.kumbuka.memory.contract.UnexpectedFailureIT
-    reason: Replaced by the kit's black-box probe in the second part of the adoption.
-  - guard: CopiedProbeProbe
-    target: ai.kumbuka.memory.domain.ConflictTokenIT
-    reason: Replaced by the kit's black-box probe in the second part of the adoption.
-  - guard: CopiedProbeProbe
-    target: ai.kumbuka.memory.realm.DeclarationAccessIT
-    reason: Replaced by the kit's black-box probe in the second part of the adoption.
-  - guard: CopiedProbeProbe
-    target: ai.kumbuka.memory.surface.ForeignTenantCursorIT
-    reason: Replaced by the kit's black-box probe in the second part of the adoption.
-  - guard: CopiedProbeProbe
-    target: ai.kumbuka.memory.surface.IsolationIT
-    reason: Replaced by the kit's black-box probe in the second part of the adoption.
-  - guard: CopiedProbeProbe
-    target: ai.kumbuka.memory.surface.SurfaceHeaderIT
-    reason: Replaced by the kit's black-box probes in the second part of the adoption.
-  - guard: CopiedProbeProbe
-    target: ai.kumbuka.memory.tenancy.ColdStartIT
-    reason: Replaced by the kit's black-box probes in the second part of the adoption.
-  - guard: CopiedProbeProbe
-    target: ai.kumbuka.memory.tenancy.FailClosedProbeIT
-    reason: Replaced by the kit's black-box probe in the second part of the adoption.
-  - guard: CopiedProbeProbe
-    target: ai.kumbuka.memory.tenancy.MigrationCallbackWitnessIT
-    reason: Replaced by the kit's black-box probe in the second part of the adoption.
-  - guard: CopiedProbeProbe
-    target: ai.kumbuka.memory.tenancy.RowLevelSecurityProbeIT
-    reason: Replaced by the kit's black-box probe in the second part of the adoption.
 settings:
   # The token every write checks is the entry's updated_at (C10.1).
   ClockUsageProbe:
@@ -202,7 +130,7 @@ settings:
     marked: contract/RefusalValueConformanceIT.java
     marker: MARK
     raised: '\bnew (?:Rest)?Case\(\s*"([A-Z_]+)"'
-    elsewhere: IDEMPOTENCY_KEY_REUSED=contract/IdempotencyIT.java, UNEXPECTED_FAILURE=contract/UnexpectedFailureIT.java, ACTOR_UNKNOWN=surface/CallerActorTest.java, SESSION_NOT_BOUND=platform/ScopeDirectoryIT.java
+    elsewhere: IDEMPOTENCY_KEY_REUSED=contract/IdempotencyLedgerIT.java, UNEXPECTED_FAILURE=contract/PlantedFailureIT.java, ACTOR_UNKNOWN=surface/CallerActorTest.java, SESSION_NOT_BOUND=platform/ScopeDirectoryIT.java
   # The gates are the two domain services every verb passes through; the
   # catalogue and the roles are the rows of the platform's permission
   # catalogue that carry a permission of memory. The community edition maps
