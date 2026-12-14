@@ -44,7 +44,12 @@ import static org.assertj.core.api.Assertions.assertThat;
  * {@code ServiceRoleConformanceProbe} and {@code ServiceRolePrivilegeProbe}
  * against the image. This class holds what only the service can name: its
  * tables, its policies, its trigger and the function behind it, every
- * migration file on disk applied, and the mapping of its entities.
+ * migration file on disk applied, and the mapping of its entities. It holds
+ * as well three statements about the database none of those probes makes:
+ * the migrator carries {@code CREATEROLE}, the migrator owns every relation of
+ * the schema, its indexes included, and every function in it, and the
+ * schema's access list carries no entry for {@code PUBLIC}. Each is read from
+ * the catalogue over the whole schema, never from a list of names here.
  */
 @QuarkusTest
 @QuarkusTestResource(value = SubstrateDatabaseResource.class, restrictToAnnotatedClass = true)
@@ -161,6 +166,113 @@ class SchemaInventoryIT {
                 .getSingleResult())
             .as("and over the relation entity, which is the second half of the model")
             .isNotNegative();
+    }
+
+    /**
+     * The migrator carries {@code CREATEROLE}.
+     *
+     * <p>It is the one privileged thing the migration set needs: V2 creates
+     * the runtime role. Asserting it is what makes the absence of
+     * {@code SUPERUSER} and {@code BYPASSRLS} on the migrator a deliberate
+     * shape rather than an unprivileged role that happens to work.
+     */
+    @Test
+    void the_migrator_carries_createrole() throws SQLException {
+        try (Connection c = Db.asAdmin()) {
+            assertThat(scalar(c, "SELECT rolcreaterole FROM pg_roles WHERE rolname = '"
+                + SubstrateDatabaseResource.MIGRATOR_ROLE + "'"))
+                .as("CREATEROLE is the one privileged attribute the migration set needs")
+                .isEqualTo("t");
+        }
+    }
+
+    /**
+     * The migrator owns every relation of the schema, its indexes included,
+     * and every function in it.
+     *
+     * <p>An owner can drop a policy and disable row-level security, and
+     * {@code FORCE} does not stop it. An index is a relation and shows up in
+     * {@code pg_class}; a function does not, so it is asked about in
+     * {@code pg_proc}. Both questions run over the whole schema: an object a
+     * later migration adds is asked about without this test naming it.
+     */
+    @Test
+    void the_migrator_owns_every_relation_index_and_function_of_the_schema()
+            throws SQLException {
+        try (Connection c = Db.asAdmin()) {
+            assertThat(scalar(c, """
+                SELECT coalesce(string_agg(c.relname || ':' || pg_get_userbyid(c.relowner)
+                                           || ':' || c.relkind::text, ', '), '')
+                FROM pg_class c
+                JOIN pg_namespace n ON n.oid = c.relnamespace
+                WHERE n.nspname = 'memory'
+                  AND c.relkind IN ('r','v','m','S','p','i','I')
+                  AND pg_get_userbyid(c.relowner) <> '%s'
+                """.formatted(SubstrateDatabaseResource.MIGRATOR_ROLE)))
+                .as("the migrator creates and keeps every relation in this schema: every "
+                    + "table, every index and the Flyway history table. An object handed "
+                    + "to the runtime role would hand it that object's whole privilege set "
+                    + "with no grant anywhere to show for it")
+                .isEmpty();
+
+            assertThat(scalar(c, "SELECT count(*) FROM pg_class c "
+                + "JOIN pg_namespace n ON n.oid = c.relnamespace "
+                + "WHERE n.nspname = 'memory' AND c.relkind IN ('i','I')"))
+                .as("the schema carries indexes at all, so that the ownership above "
+                    + "covers some rather than none")
+                .isNotEqualTo("0");
+
+            assertThat(scalar(c, """
+                SELECT coalesce(string_agg(p.proname || ':' || pg_get_userbyid(p.proowner),
+                                           ', '), '')
+                FROM pg_proc p
+                JOIN pg_namespace n ON n.oid = p.pronamespace
+                WHERE n.nspname = 'memory'
+                  AND pg_get_userbyid(p.proowner) <> '%s'
+                """.formatted(SubstrateDatabaseResource.MIGRATOR_ROLE)))
+                .as("and every function in it, which a relation-only query misses")
+                .isEmpty();
+
+            assertThat(scalar(c, "SELECT count(*) FROM pg_proc p "
+                + "JOIN pg_namespace n ON n.oid = p.pronamespace "
+                + "WHERE n.nspname = 'memory'"))
+                .as("the schema carries a function at all, so that the ownership above "
+                    + "covers one rather than none")
+                .isNotEqualTo("0");
+        }
+    }
+
+    /**
+     * The schema's access list carries no entry for {@code PUBLIC}.
+     *
+     * <p>An untouched schema carries a null access list, which reads as the
+     * default, and the default grants {@code PUBLIC} nothing on a schema. V1
+     * revokes from {@code PUBLIC} explicitly anyway, which materialises the
+     * list. What must not appear is an entry granting {@code PUBLIC}
+     * something; and the list must carry entries at all, or the absence is an
+     * unread column rather than an absence.
+     */
+    @Test
+    void the_schema_grants_nothing_to_public() throws SQLException {
+        try (Connection c = Db.asAdmin()) {
+            // An access-list item reads `grantee=privileges/grantor`, and the
+            // grantee of a PUBLIC grant is the empty string, so a PUBLIC item
+            // is one whose text begins with '='.
+            assertThat(scalar(c, "SELECT coalesce(string_agg(acl::text, ', '), '') "
+                + "FROM pg_namespace n, unnest(n.nspacl) acl "
+                + "WHERE n.nspname = 'memory' AND acl::text LIKE '=%'"))
+                .as("no entry for PUBLIC: PUBLIC is every role in the cluster, including "
+                    + "ones created later, so a privilege granted to it is one this "
+                    + "schema can never take back by naming somebody")
+                .isEmpty();
+
+            assertThat(scalar(c, "SELECT coalesce(string_agg(acl::text, ', '), '') "
+                + "FROM pg_namespace n, unnest(n.nspacl) acl WHERE n.nspname = 'memory'"))
+                .as("the access list carries the entries the chain writes: the migrator "
+                    + "as owner, and the runtime role's USAGE")
+                .contains(SubstrateDatabaseResource.MIGRATOR_ROLE + "=")
+                .contains(SubstrateDatabaseResource.SERVICE_ROLE + "=U");
+        }
     }
 
     /**
