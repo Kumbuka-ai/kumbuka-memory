@@ -7,7 +7,7 @@
  */
 package ai.kumbuka.memory.contract;
 
-import ai.kumbuka.memory.surface.ReasonCatalogue;
+import ai.kumbuka.memory.surface.RefusalCatalogue;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -43,7 +43,7 @@ class RemedyWordingTest {
     @Test
     void every_remedy_is_an_instruction_stated_positively() {
         Map<String, String> remedies = new LinkedHashMap<>();
-        ReasonCatalogue.declared().forEach(reason -> remedies.put(reason.code(),
+        RefusalCatalogue.declared().forEach(reason -> remedies.put(reason.code().name(),
             reason.remedyTemplate()));
 
         assertThat(negated(remedies))

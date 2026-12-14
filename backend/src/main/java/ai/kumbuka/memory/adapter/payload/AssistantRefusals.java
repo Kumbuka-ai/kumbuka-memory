@@ -14,9 +14,10 @@ import ai.kumbuka.memory.surface.ArgumentName;
 import ai.kumbuka.memory.surface.ArgumentPath;
 import ai.kumbuka.memory.surface.AssistantVerb;
 import ai.kumbuka.memory.surface.AssistantVerb.Names;
-import ai.kumbuka.memory.surface.CallException;
-import ai.kumbuka.memory.surface.ReasonCatalogue;
+import ai.kumbuka.memory.surface.RefusalCatalogue;
+import ai.kumbuka.memory.surface.RefusalCode;
 import ai.kumbuka.memory.surface.SurfaceDeclaration;
+import ai.kumbuka.memory.surface.SurfaceException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -73,10 +74,10 @@ public final class AssistantRefusals {
     // ======================================================================
 
     /** A refusal the argument check made. */
-    public static Payloads.RefusalPayload of(AssistantVerb verb, CallException e,
+    public static Payloads.RefusalPayload of(AssistantVerb verb, SurfaceException e,
                                       Optional<EntryView> seen) {
-        ReasonCatalogue.Reason reason = ReasonCatalogue.of(e.reason().name());
-        ReasonCatalogue.Facts facts = ReasonCatalogue.Facts.of(verb.verbName())
+        RefusalCatalogue.Entry reason = RefusalCatalogue.of(RefusalCode.of(e.reason()));
+        RefusalCatalogue.Facts facts = RefusalCatalogue.Facts.of(verb.verbName())
             .accepting(e.accepts());
         facts = e.name().map(facts::naming).orElse(facts);
         facts = e.path().map(facts::at).orElse(facts);
@@ -84,10 +85,10 @@ public final class AssistantRefusals {
         if (e.path().isPresent()) {
             data = data.offending(List.of(e.path().get().value()));
         }
-        if (e.reason() == CallException.Reason.ARGUMENT_UNKNOWN) {
+        if (e.reason() == SurfaceException.Reason.ARGUMENT_UNKNOWN) {
             data = data.accepting(e.accepts().stream().map(ArgumentName::value).toList());
         }
-        return new Payloads.RefusalPayload(reason.code(), reason.text(facts), data);
+        return new Payloads.RefusalPayload(reason.code().name(), reason.text(facts), data);
     }
 
     /**
@@ -97,8 +98,8 @@ public final class AssistantRefusals {
      *               this surface can return
      */
     public static Payloads.RefusalPayload of(AssistantVerb verb, MemoryException e,
-                                      ReasonCatalogue.Reason reason, Optional<EntryView> seen) {
-        if (ReasonCatalogue.NOT_FOUND.equals(reason.code())) {
+                                      RefusalCatalogue.Entry reason, Optional<EntryView> seen) {
+        if (reason.code() == RefusalCode.NOT_FOUND) {
             return Payloads.RefusalPayload.notFound();
         }
         RefusalDataPayload data = detail(verb, reason, seen);
@@ -112,7 +113,7 @@ public final class AssistantRefusals {
         if (e.data().get(MemoryException.ACCEPTS) instanceof List<?> accepts) {
             data = data.accepting(accepts.stream().map(String::valueOf).toList());
         }
-        return new Payloads.RefusalPayload(reason.code(), messageFor(verb, e, reason), data);
+        return new Payloads.RefusalPayload(reason.code().name(), messageFor(verb, e, reason), data);
     }
 
     /**
@@ -123,8 +124,8 @@ public final class AssistantRefusals {
      * reason means the two surfaces cannot come to say different things.
      */
     public static String messageFor(AssistantVerb verb, MemoryException e,
-                                    ReasonCatalogue.Reason reason) {
-        ReasonCatalogue.Facts facts = ReasonCatalogue.Facts.of(verb.verbName());
+                                    RefusalCatalogue.Entry reason) {
+        RefusalCatalogue.Facts facts = RefusalCatalogue.Facts.of(verb.verbName());
         if (e.data().get(MemoryException.OFFENDERS) instanceof List<?> offenders
                 && !offenders.isEmpty()) {
             Optional<ArgumentPath> path = pathOf(verb, String.valueOf(offenders.get(0)));
@@ -145,14 +146,14 @@ public final class AssistantRefusals {
      * The message of a refusal of the transport. Raised before a verb is
      * known, so its texts name none.
      */
-    public static String messageFor(ReasonCatalogue.Reason reason) {
-        return reason.text(ReasonCatalogue.Facts.none());
+    public static String messageFor(RefusalCatalogue.Entry reason) {
+        return reason.text(RefusalCatalogue.Facts.none());
     }
 
     /** The one message the not-found class carries, on every surface. */
     public static String notFound() {
-        return ReasonCatalogue.of(ReasonCatalogue.NOT_FOUND)
-            .text(ReasonCatalogue.Facts.none());
+        return RefusalCatalogue.of(RefusalCode.NOT_FOUND)
+            .text(RefusalCatalogue.Facts.none());
     }
 
     /**
@@ -182,7 +183,7 @@ public final class AssistantRefusals {
         // A spent idempotency key carries nothing beyond the call (C8.7):
         // the entry its first call laid down is the key's business, not this
         // call's, and naming it would tell the caller of a reused key about it.
-        return ReasonCatalogue.NOT_FOUND.equals(ReasonCatalogue.wireCode(e.reason().name()))
+        return RefusalCode.of(e.reason()) == RefusalCode.NOT_FOUND
             || e.reason() == MemoryException.Reason.ACTOR_UNKNOWN
             || e.reason() == MemoryException.Reason.IDEMPOTENCY_KEY_REUSED;
     }
@@ -196,7 +197,7 @@ public final class AssistantRefusals {
      * refusal concerns an entry this caller may see, its state and the calls
      * the remedy names that are open on it.
      */
-    private static RefusalDataPayload detail(AssistantVerb verb, ReasonCatalogue.Reason reason,
+    private static RefusalDataPayload detail(AssistantVerb verb, RefusalCatalogue.Entry reason,
                                              Optional<EntryView> seen) {
         RefusalDataPayload data = RefusalDataPayload.attempting(verb.call());
         return seen.map(entry -> data.seeing(entry.state(),
@@ -206,7 +207,7 @@ public final class AssistantRefusals {
 
     /** The calls the remedy names that this caller can make on this entry. */
     private static List<NextStep> remedyOn(AssistantVerb attempted,
-                                           ReasonCatalogue.Reason reason, EntryView entry) {
+                                           RefusalCatalogue.Entry reason, EntryView entry) {
         List<AssistantVerb> named = new ArrayList<>(reason.steps());
         if (reason.repeat()) {
             named.add(attempted);

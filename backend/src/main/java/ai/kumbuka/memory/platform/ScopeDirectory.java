@@ -7,7 +7,10 @@
  */
 package ai.kumbuka.memory.platform;
 
+import ai.kumbuka.memory.domain.Access;
 import ai.kumbuka.memory.domain.MemoryException;
+import ai.kumbuka.memory.domain.ScopeAccess;
+import ai.kumbuka.memory.domain.Scopes;
 import ai.kumbuka.memory.repository.ScopeAccessRepository;
 import ai.kumbuka.memory.tenancy.TenantBound;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -19,7 +22,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Resolves a scope against the platform's published read contract.
+ * Resolves a scope against the platform's published read contract: the
+ * domain's {@link Scopes}, answered.
  *
  * <p>This service holds no scope table of its own and never reads the
  * platform's base tables. It holds {@code SELECT} on exactly one view and
@@ -60,7 +64,7 @@ import java.util.UUID;
  */
 @ApplicationScoped
 @TenantBound
-public class ScopeDirectory {
+public class ScopeDirectory implements Scopes {
 
     /*
      * The directory logs nothing (DEC-0051, C4). Its refusals are logged by
@@ -68,12 +72,6 @@ public class ScopeDirectory {
      * the MCP adapter; the WARN for a session it could not bind is written
      * there too, beside the refusal that follows from it (C13.3).
      */
-
-    /** The kind whose entries are private to their author, as the platform spells it. */
-    public static final String KIND_PRIVATE = "private";
-
-    /** The tenant-wide kind, as the platform spells it. */
-    public static final String KIND_GLOBAL = "global";
 
     @Inject ScopeAccessRepository scopes;
 
@@ -84,6 +82,7 @@ public class ScopeDirectory {
      * @param slug    the scope name the caller used
      * @param access  what the call is about to do in that scope
      */
+    @Override
     @Transactional
     public ScopeAccess resolve(String subject, String slug, Access access) {
         bindSubject(subject);
@@ -111,6 +110,7 @@ public class ScopeDirectory {
      * in a scope you cannot enter", which tells the caller the entry exists.
      * The caller of this method answers the single not-found instead.
      */
+    @Override
     @Transactional
     public Optional<ScopeAccess> visibleScopeOf(String subject, UUID scopeId) {
         bindSubject(subject);
@@ -127,11 +127,12 @@ public class ScopeDirectory {
      * of several would be a guess; the caller decides what to do with none,
      * one, or more.
      */
+    @Override
     @Transactional
     public List<ScopeAccess> globalScopes(String subject) {
         bindSubject(subject);
         requireSessionBound();
-        return scopes.findByKind(KIND_GLOBAL).stream().map(ScopeDirectory::accessOf).toList();
+        return scopes.findByKind(ScopeAccess.KIND_GLOBAL).stream().map(ScopeDirectory::accessOf).toList();
     }
 
     /**
@@ -226,27 +227,5 @@ public class ScopeDirectory {
         MemoryException refused = new MemoryException(MemoryException.Reason.SESSION_NOT_BOUND);
         refused.initCause(note);
         return refused;
-    }
-
-    /**
-     * One row of the read contract: the access answer, never the membership
-     * behind it.
-     *
-     * <p>{@code archived} is published rather than filtered, deliberately: a
-     * write into a retired scope must be refusable with a specific error
-     * rather than with "not found", and a directory that hid archived scopes
-     * could not tell the two apart. No verb of this service refuses on it yet.
-     *
-     * <p>{@code canWrite} is published by the view and carried here so that
-     * what the platform publishes stays observable; no decision of this
-     * service reads it.
-     */
-    public record ScopeAccess(UUID scopeId, UUID tenantId, String slug, boolean archived,
-                              String kind, boolean locked, boolean canWrite) {
-
-        /** Whether entries in this scope are private to their author. */
-        public boolean isPrivate() {
-            return KIND_PRIVATE.equals(kind);
-        }
     }
 }

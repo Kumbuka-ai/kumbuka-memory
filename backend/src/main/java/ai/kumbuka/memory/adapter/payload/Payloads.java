@@ -12,14 +12,15 @@ import ai.kumbuka.memory.domain.EntryView;
 import ai.kumbuka.memory.domain.MemoryException;
 import ai.kumbuka.memory.domain.MemoryService;
 import ai.kumbuka.memory.domain.NextStep;
-import ai.kumbuka.memory.domain.Page;
+import ai.kumbuka.memory.domain.EntryListing;
 import ai.kumbuka.memory.domain.PageCursor;
 import ai.kumbuka.memory.domain.PageRequest;
 import ai.kumbuka.memory.domain.Patch;
 import ai.kumbuka.memory.domain.SortKey;
 import ai.kumbuka.memory.surface.AssistantVerb;
-import ai.kumbuka.memory.surface.CallException;
-import ai.kumbuka.memory.surface.ReasonCatalogue;
+import ai.kumbuka.memory.surface.SurfaceException;
+import ai.kumbuka.memory.surface.RefusalCatalogue;
+import ai.kumbuka.memory.surface.RefusalCode;
 import ai.kumbuka.memory.surface.SurfaceException;
 import ai.kumbuka.memory.surface.Texts;
 import ai.kumbuka.memory.surface.VerbSurface;
@@ -240,10 +241,10 @@ public final class Payloads {
         @JsonProperty("next_cursor") @Nullable String nextCursor,
         @JsonProperty("unaddressable") long unaddressable) {
 
-        public static PagePayload of(Page page) {
+        public static PagePayload of(EntryListing listing) {
             return new PagePayload(
-                page.objects().stream().map(ListedEntryPayload::of).toList(),
-                page.nextCursor(), page.unaddressable());
+                listing.page().objects().stream().map(ListedEntryPayload::of).toList(),
+                listing.page().nextCursor().orElse(null), listing.unaddressable());
         }
     }
 
@@ -379,12 +380,6 @@ public final class Payloads {
             }
         }
 
-        /** The one code the not-found class carries. */
-        public static final String NOT_FOUND = "NOT_FOUND";
-
-        /** The code of a failure nobody foresaw. */
-        private static final String UNEXPECTED_FAILURE = "UNEXPECTED_FAILURE";
-
         /*
          * The one message lives in the bundles as the NOT_FOUND message and
          * remedy, and is the platform's own text rather than one of this
@@ -443,8 +438,9 @@ public final class Payloads {
             if (!accepts.isEmpty()) {
                 data = data.accepting(accepts);
             }
-            return new RefusalPayload(e.reason().name(), AssistantRefusals.messageFor(
-                ReasonCatalogue.of(e.reason().name())), data);
+            RefusalCode code = RefusalCode.of(e.reason());
+            return new RefusalPayload(code.name(), AssistantRefusals.messageFor(
+                RefusalCatalogue.of(code)), data);
         }
 
         /**
@@ -453,7 +449,8 @@ public final class Payloads {
          * apart (C8.4).
          */
         public static RefusalPayload notFound() {
-            return new RefusalPayload(NOT_FOUND, AssistantRefusals.notFound(), null);
+            return new RefusalPayload(RefusalCode.NOT_FOUND.name(), AssistantRefusals.notFound(),
+                null);
         }
 
         /**
@@ -466,10 +463,10 @@ public final class Payloads {
          */
         public static RefusalPayload unexpected(Optional<AssistantVerb> verb,
                                                 Optional<String> attempted, String reference) {
-            ReasonCatalogue.Reason reason = ReasonCatalogue.of(UNEXPECTED_FAILURE);
-            ReasonCatalogue.Facts facts = verb.map(v -> ReasonCatalogue.Facts.of(v.verbName()))
-                .orElseGet(ReasonCatalogue.Facts::none);
-            return new RefusalPayload(reason.code(), reason.text(facts),
+            RefusalCatalogue.Entry reason = RefusalCatalogue.of(RefusalCode.UNEXPECTED_FAILURE);
+            RefusalCatalogue.Facts facts = verb.map(v -> RefusalCatalogue.Facts.of(v.verbName()))
+                .orElseGet(RefusalCatalogue.Facts::none);
+            return new RefusalPayload(reason.code().name(), reason.text(facts),
                 attempted.map(RefusalDataPayload::attempting).orElse(RefusalDataPayload.NONE)
                     .referencing(reference));
         }
@@ -479,7 +476,8 @@ public final class Payloads {
          * surface, worded as the assistant surface words it, naming the call
          * as this surface names it.
          */
-        public static RefusalPayload of(AssistantVerb verb, CallException e, String attempted) {
+        public static RefusalPayload argumentsOf(AssistantVerb verb, SurfaceException e,
+                                                 String attempted) {
             RefusalPayload assistant = AssistantRefusals.of(verb, e, Optional.empty());
             RefusalDataPayload data = assistant.data() == null
                 ? RefusalDataPayload.attempting(attempted)
@@ -501,8 +499,9 @@ public final class Payloads {
             // Worded from the reason's declared pattern, as the assistant
             // surface words it: the domain's sentence was written beside the
             // check and is no text addressed to a caller (DEC-0043 R18).
-            return new RefusalPayload(e.reason().name(), AssistantRefusals.messageFor(verb, e,
-                ReasonCatalogue.of(e.reason().name())), wireData(e, attempted));
+            RefusalCode code = RefusalCode.of(e.reason());
+            return new RefusalPayload(code.name(), AssistantRefusals.messageFor(verb, e,
+                RefusalCatalogue.of(code)), wireData(e, attempted));
         }
 
         /**
@@ -580,7 +579,7 @@ public final class Payloads {
             .filter(argument -> argument.required() && given.get(argument.name()) == null)
             .findFirst()
             .ifPresent(argument -> {
-                throw CallException.missing(argument.argumentName());
+                throw SurfaceException.missing(argument.argumentName());
             });
     }
 
@@ -715,7 +714,7 @@ public final class Payloads {
     public static String tagOf(AssistantVerb verb, @Nullable TagRequestPayload request) {
         @Nullable String tag = request == null ? null : request.tag();
         if (tag == null) {
-            throw CallException.missing(verb.declaredName(AssistantVerb.Names.TAG).orElseThrow());
+            throw SurfaceException.missing(verb.declaredName(AssistantVerb.Names.TAG).orElseThrow());
         }
         return tag;
     }
@@ -728,7 +727,7 @@ public final class Payloads {
      */
     private static EntryFieldsPayload requireFields(@Nullable EntryFieldsPayload fields) {
         if (fields == null) {
-            throw CallException.missing(AssistantVerb.fieldsName());
+            throw SurfaceException.missing(AssistantVerb.fieldsName());
         }
         return fields;
     }

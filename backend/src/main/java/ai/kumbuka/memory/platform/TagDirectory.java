@@ -7,6 +7,7 @@
  */
 package ai.kumbuka.memory.platform;
 
+import ai.kumbuka.memory.domain.TagVocabulary;
 import ai.kumbuka.memory.repository.TagAccessRepository;
 import ai.kumbuka.memory.tenancy.TenantBound;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -21,7 +22,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Resolves tags against the platform's published vocabulary.
+ * Resolves tags against the platform's published vocabulary: the domain's
+ * {@link TagVocabulary}, answered.
  *
  * <p>The vocabulary belongs to the platform: a tag is declared there, per
  * scope, and withdrawn there. This service declares none and holds no copy;
@@ -38,14 +40,12 @@ import java.util.UUID;
  */
 @ApplicationScoped
 @TenantBound
-public class TagDirectory {
-
-    /** The status of a tag that takes no new assignment, as the platform spells it. */
-    public static final String STATUS_RETIRED = "withdrawn";
+public class TagDirectory implements TagVocabulary {
 
     @Inject TagAccessRepository tags;
 
     /** The tag a token names in one scope, of any status, or empty. */
+    @Override
     @Transactional
     public Optional<Tag> inScope(UUID scopeId, String token) {
         return tags.findByToken(scopeId, token).stream().findFirst().map(TagDirectory::tagOf);
@@ -55,6 +55,7 @@ public class TagDirectory {
      * The token behind each id, as far as this caller may see it. An id whose
      * tag is not visible is absent from the map.
      */
+    @Override
     @Transactional
     public Map<UUID, String> tokensOf(Collection<UUID> tagIds) {
         Map<UUID, String> tokens = new LinkedHashMap<>();
@@ -66,6 +67,7 @@ public class TagDirectory {
      * The ids a set of tokens names across a set of scopes, of any status.
      * A token no scope declares names nothing and is no error.
      */
+    @Override
     @Transactional
     public List<UUID> idsOf(Collection<UUID> scopeIds, Collection<String> tokens) {
         return tags.findByTokens(scopeIds, tokens).stream()
@@ -76,18 +78,5 @@ public class TagDirectory {
 
     private static Tag tagOf(TagAccessRepository.TagAccessRow row) {
         return new Tag(row.tagId(), row.token(), row.status());
-    }
-
-    /**
-     * One tag of a scope's vocabulary.
-     *
-     * @param status {@code declared}, or {@link #STATUS_RETIRED}
-     */
-    public record Tag(UUID id, String token, String status) {
-
-        /** Whether the platform has withdrawn the tag: it takes no new assignment. */
-        public boolean isRetired() {
-            return STATUS_RETIRED.equals(status);
-        }
     }
 }

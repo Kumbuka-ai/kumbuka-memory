@@ -12,12 +12,12 @@ import ai.kumbuka.memory.domain.Memory;
 import ai.kumbuka.memory.domain.PageCursor;
 import ai.kumbuka.memory.domain.PageRequest;
 import ai.kumbuka.memory.domain.QueryFilter;
-import ai.kumbuka.memory.domain.SortKey;
 import ai.kumbuka.memory.tenancy.TenantBound;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
+import jakarta.persistence.PersistenceException;
 import jakarta.transaction.Transactional;
 import org.hibernate.exception.ConstraintViolationException;
 import org.jspecify.annotations.Nullable;
@@ -162,7 +162,7 @@ public class MemoryRepository {
     /**
      * The entity as its row stands now that this transaction holds the lock.
      * Every locking read of this repository answers through here, which
-     * {@code LockedReadRefreshTest} holds.
+     * {@code LockedReadRefreshProbe} holds.
      *
      * <p>A locking query takes the lock on the current row, but where the
      * transaction already holds the entity — an earlier read without a lock
@@ -243,7 +243,9 @@ public class MemoryRepository {
         // outside the typed refusal model.
         try {
             em.flush();
-        } catch (RuntimeException refused) {
+        } catch (PersistenceException refused) {
+            // The statement's own failure, which the entity manager raises as
+            // its exception type; a refusal of the service never passes here.
             if (isOccupied(refused)) {
                 return Optional.empty();
             }
@@ -298,14 +300,8 @@ public class MemoryRepository {
      * means, and the caller's text is escaped first so that {@code %} and
      * {@code _} in it stand for themselves.
      *
-     * <p>Keyset, never offset: the page continues after the cursor's sort
-     * values, so an entry laid down or withdrawn between two pages moves no
-     * other entry from one page to the next. The key is the last sort key in
-     * every order, which makes the order total and the continuation exact.
-     *
-     * <p>One row beyond the page is fetched rather than counted, so that
-     * "there is more" is known without a second statement. The row is dropped
-     * before the page is returned.
+     * <p>Keyset, never offset, and one row beyond the page fetched rather
+     * than counted: {@link KeysetClause}.
      */
     @Transactional
     public Rows page(Keyset request) {
@@ -335,51 +331,23 @@ public class MemoryRepository {
             where.append(AND).append(CARRIES_ONE_OF);
             bound.put(TAGS, List.of(tag));
         }
-        if (request.after() != null) {
-            where.append(AND).append(keysetAfter(asked.sort(), asked.direction()));
-            bound.put("afterKey", request.after().key());
-            if (asked.sort() == SortKey.CREATED_AT) {
-                bound.put("afterAt", request.after().createdAt());
-            }
+        PageCursor after = request.after();
+        if (after != null) {
+            where.append(AND).append(KeysetClause.after(asked.sort(), asked.direction()));
+            KeysetClause.bindAfter(bound, asked.sort(), after);
         }
 
         var rows = em.createQuery("SELECT m FROM Memory m WHERE " + where
-            + " ORDER BY " + orderBy(asked.sort(), asked.direction()), Memory.class);
+            + " ORDER BY " + KeysetClause.orderBy(asked.sort(), asked.direction()), Memory.class);
         bound.forEach(rows::setParameter);
         List<Memory> found = new ArrayList<>(
-            rows.setMaxResults(asked.pageSize() + 1).getResultList());
+            rows.setMaxResults(KeysetClause.fetched(asked)).getResultList());
 
         boolean more = found.size() > asked.pageSize();
         if (more) {
             found.remove(found.size() - 1);
         }
         return new Rows(found, more, unaddressableIn(request.scopeId(), request.caller()));
-    }
-
-    /** The order of a listing, the key always last so that no two rows tie. */
-    private static String orderBy(SortKey sort, SortKey.Direction direction) {
-        String way = direction == SortKey.Direction.ASC ? " ASC" : " DESC";
-        return switch (sort) {
-            case ID -> "m.key" + way;
-            case CREATED_AT -> "m.createdAt" + way + ", m.key" + way;
-        };
-    }
-
-    /**
-     * The rows strictly after the cursor's position, in the listing's order.
-     *
-     * <p>A row comparison and not the disjunction it is equivalent to. The
-     * planner seeks an index to a row comparison over its trailing columns
-     * and starts the walk at the cursor; the disjunction it can only apply as
-     * a filter, so every page walked from the first row of the listing and
-     * discarded everything before the cursor (measured in PageListingPlanIT).
-     */
-    private static String keysetAfter(SortKey sort, SortKey.Direction direction) {
-        String beyond = direction == SortKey.Direction.ASC ? " > " : " < ";
-        return switch (sort) {
-            case ID -> "m.key" + beyond + ":afterKey";
-            case CREATED_AT -> "(m.createdAt, m.key)" + beyond + "(:afterAt, :afterKey)";
-        };
     }
 
     /**

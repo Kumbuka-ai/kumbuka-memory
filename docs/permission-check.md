@@ -152,11 +152,12 @@ tenant's own and no roles per scope. In memory it is `platform.SystemRoles`:
 Every other role -- the administration role, the roles of the other services -- grants nothing
 here. Permissions have the form `service.object.act`; the contract refuses facts with any other.
 
-The table comes from the platform's permission catalogue, and a test holds the mapping against it
-(`architecture/PermissionCatalogueTest`): the catalogue's rows written out in the test, the commit
-of the catalogue they are taken from named in the test, every role of the table granting exactly
-its row, the roles without a permission here granting none, and the mapping naming no role beyond
-the table. The expectation is never read from the mapping.
+The table comes from the platform's permission catalogue, and `PermissionConformanceProbe` of the
+conformance kit kumbuka-guards holds the mapping against it: the catalogue's rows written out in the
+guard profile (`backend/src/test/resources/kumbuka-guards.yaml`, `roles` and
+`rolesWithoutPermission`), every role of the table granting exactly its row, the roles without a
+permission here granting none, and the mapping naming no role beyond the table. The expectation is
+never read from the mapping.
 
 ## 5. The declarations
 
@@ -217,13 +218,14 @@ and no object rule refuses it. That decides what is offered, never what is allow
 
 ## 6. The guard
 
-The binding's `FacadeConformanceGuard` runs in the tests over the declared classes, with the
-catalogue as the expectation (`architecture/FacadeConformanceTest`): one `CatalogueEntry` per
-method name, with its permission and what it addresses (`new ScopeBinding.Scope("scope")`,
-`new ScopeBinding.Tenant()`, `new ScopeBinding.None()`). It reports a public method without a
-declaration, a method without a row, a declaration that is not exactly one `ScopePermission` or
-`ScopelessPermission`, a wrong permission, a wrong or missing scope binding, and a row without a
-method. The rows are written in the test from the catalogue, never derived from the classes.
+`PermissionConformanceProbe` of the conformance kit runs over the declared classes (`gates` in the
+guard profile), with the catalogue as the expectation (`catalogue`: one row per method name with its
+permission). It reports a public method without a declaration, a method without a row, a
+declaration that is not exactly one permission, a wrong permission, a permission not checked as
+`ScopePermission` over the scope parameter, and a row without a method. The rows are written in the
+profile from the catalogue, never derived from the classes. The read by technical address, which
+checks its permission on the tenant and reads through the method that checks the scope (section 5),
+is declared in the profile as the one departure, with that reason.
 
 ## 7. Tests under roles
 
@@ -247,9 +249,8 @@ Convert every test that decided writing by the view's write right to roles; do n
 
 Every new gate is seen red once, and keeps planted cases red on every build:
 
-- `PermissionCatalogueTest` and `FacadeConformanceTest` carry a planted mapping and a planted
-  facade, each reported for every offence the check exists for, on every build
-  (`the_checks_report_each_offence_they_exist_for`).
+- `PermissionConformanceProbe` is observed red against its planted fixture in every build of the
+  conformance kit, for every offence it exists for.
 - Seen red once by breaking the production code: a public method added to a declared class without
   a declaration (the guard reports `UNDECLARED` and `NOT_IN_CATALOGUE`); a role mapping that
   departs from the table (the catalogue test reports the row); and the end-to-end probes

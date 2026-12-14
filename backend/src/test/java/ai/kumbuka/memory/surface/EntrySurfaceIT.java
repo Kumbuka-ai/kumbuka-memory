@@ -106,7 +106,7 @@ class EntrySurfaceIT {
     }
 
     @Test
-    void create_onto_an_occupied_address_is_already_exists_and_repeats_no_address() {
+    void create_onto_an_occupied_address_is_address_occupied_and_repeats_no_address() {
         create(KEY, "decision", "the first one");
 
         Response second = call()
@@ -117,8 +117,8 @@ class EntrySurfaceIT {
         assertThat(second.jsonPath().getString("reason"))
             .as("A4: create only ever lays down a new entry. There is no upsert and no "
                 + "'existed' flag — the operator decided on 2026-09-19 that a conflict is "
-                + "ALREADY_EXISTS")
-            .isEqualTo("ALREADY_EXISTS");
+                + "ADDRESS_OCCUPIED")
+            .isEqualTo("ADDRESS_OCCUPIED");
         assertThat(second.asString())
             .as("the address is the scope and the key the caller sent, and a refusal repeats "
                 + "no value the caller sent (DEC-0042)")

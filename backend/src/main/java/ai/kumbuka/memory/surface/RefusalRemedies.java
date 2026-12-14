@@ -16,7 +16,7 @@ import io.quarkus.qute.i18n.MessageBundle;
  * {@code messages/remedy.properties}.
  *
  * <p>Each is an instruction, phrased as the act to perform and never as one
- * to avoid (DEC-0043 R21); {@code PositivePhrasingLintTest} holds the file to
+ * to avoid (DEC-0043 R21); {@code PositivePhrasingLintProbe} holds the file to
  * it. A call the remedy names is a placeholder filled with the call's own name,
  * so that a remedy never names a call this service does not carry.
  */
@@ -43,7 +43,7 @@ public interface RefusalRemedies {
 
     @Message String selectorMismatched();
 
-    @Message String alreadyExists(VerbName read, VerbName update);
+    @Message String addressOccupied(VerbName read, VerbName update);
 
     @Message String conflictTokenStale(VerbName read);
 

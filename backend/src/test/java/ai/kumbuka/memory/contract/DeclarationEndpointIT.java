@@ -35,7 +35,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * the whole carries a version. Every expectation comes from
  * {@link DeclarationTranscript} or from the contract copy, neither of which
  * imports anything from the production packages: all three classes are
- * marked {@link CounterProbe}, and {@code CounterProbeIndependenceTest} holds
+ * marked {@link CounterProbe}, and {@code CounterProbeIndependenceProbe} holds
  * every class so marked to that.
  *
  * <p>The red run, observed on 2026-10-15: with the effect class of
@@ -141,6 +141,13 @@ class DeclarationEndpointIT {
         List<String> declared = new ArrayList<>(Contract.surfaceReasons());
         declared.addAll(Contract.genericOnlyReasons());
         assertThat(codes).containsExactlyInAnyOrderElementsOf(declared);
+    }
+
+    @Test
+    void the_declaration_names_the_rule_carrying_kinds_of_the_contract() {
+        assertThat(fetch(PATH).getList("rule_carrying", String.class))
+            .as("the kinds that carry rules for their readers, as C5.8 names them for memory")
+            .containsExactlyElementsOf(DeclarationTranscript.RULE_CARRYING);
     }
 
     @Test

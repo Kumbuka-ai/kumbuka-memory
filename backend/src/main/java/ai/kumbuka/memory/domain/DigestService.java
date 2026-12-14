@@ -7,9 +7,6 @@
  */
 package ai.kumbuka.memory.domain;
 
-import ai.kumbuka.memory.platform.Access;
-import ai.kumbuka.memory.platform.ScopeDirectory;
-import ai.kumbuka.memory.platform.TagDirectory;
 import ai.kumbuka.memory.repository.DigestPreferenceRepository;
 import ai.kumbuka.memory.repository.MemoryRepository;
 import ai.kumbuka.memory.tenancy.TenantBound;
@@ -61,8 +58,8 @@ public class DigestService {
     /** The argument the tags to narrow to travel in, and the one their refusals name. */
     private static final String TAGS = "tags";
 
-    @Inject ScopeDirectory scopes;
-    @Inject TagDirectory vocabulary;
+    @Inject Scopes scopes;
+    @Inject TagVocabulary vocabulary;
     @Inject MemoryRepository entries;
     @Inject DigestPreferenceRepository preferences;
     @Inject CurrentCallFacts call;
@@ -94,7 +91,7 @@ public class DigestService {
         params = MemoryPermission.SCOPE_ARGUMENT)
     public DigestView digest(Actor actor, String scope, @Nullable List<String> override,
                              @Nullable List<String> tags) {
-        ScopeDirectory.ScopeAccess resolved = scopes.resolve(actor.subject(), scope, Access.READ);
+        ScopeAccess resolved = scopes.resolve(actor.subject(), scope, Access.READ);
 
         DigestPreferenceRepository.Selection selection = preferences.forScope(resolved.scopeId())
             .orElseThrow(DigestService::selectionMissing);
@@ -148,14 +145,14 @@ public class DigestService {
      * result would carry every entry twice, and deduplicating afterwards would
      * be repairing something that need not happen.
      */
-    private List<ScopeAndSlug> coveredScopes(Actor actor, ScopeDirectory.ScopeAccess scope,
+    private List<ScopeAndSlug> coveredScopes(Actor actor, ScopeAccess scope,
                                              boolean includeGlobal) {
         List<ScopeAndSlug> covered = new ArrayList<>();
         covered.add(new ScopeAndSlug(scope.scopeId(), scope.slug()));
 
-        if (includeGlobal && !ScopeDirectory.KIND_GLOBAL.equals(scope.kind())) {
+        if (includeGlobal && !ScopeAccess.KIND_GLOBAL.equals(scope.kind())) {
             Set<UUID> global = scopes.globalScopes(actor.subject()).stream()
-                .map(ScopeDirectory.ScopeAccess::scopeId)
+                .map(ScopeAccess::scopeId)
                 .collect(Collectors.toSet());
             call.facts().scopes().stream()
                 .filter(grant -> global.contains(grant.id()))

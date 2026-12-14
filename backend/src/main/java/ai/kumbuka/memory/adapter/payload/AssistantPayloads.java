@@ -9,7 +9,7 @@ package ai.kumbuka.memory.adapter.payload;
 
 import ai.kumbuka.memory.domain.EntryView;
 import ai.kumbuka.memory.domain.MemoryService;
-import ai.kumbuka.memory.domain.Page;
+import ai.kumbuka.memory.domain.EntryListing;
 import ai.kumbuka.memory.surface.SurfaceDeclaration;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import org.jspecify.annotations.Nullable;
@@ -62,10 +62,10 @@ public final class AssistantPayloads {
         @JsonProperty("next_cursor") @Nullable String nextCursor,
         @JsonProperty("unaddressable") long unaddressable) {
 
-        public static AssistantPagePayload of(Page page) {
+        public static AssistantPagePayload of(EntryListing listing) {
             return new AssistantPagePayload(
-                page.objects().stream().map(AssistantEntryPayload::of).toList(),
-                page.nextCursor(), page.unaddressable());
+                listing.page().objects().stream().map(AssistantEntryPayload::of).toList(),
+                listing.page().nextCursor().orElse(null), listing.unaddressable());
         }
     }
 

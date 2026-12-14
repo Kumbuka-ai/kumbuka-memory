@@ -27,9 +27,10 @@ import java.util.TreeSet;
  * and the administration role among them -- so a token that carries them
  * reaches no permission of this service through them.
  *
- * <p>The table is the platform's permission catalogue, and a test holds it
- * against the catalogue's own table ({@code PermissionCatalogueTest}). A
- * change here is a change of the catalogue first.
+ * <p>The table is the platform's permission catalogue, and
+ * {@code PermissionConformanceProbe} of the conformance kit holds it against
+ * the catalogue's rows, written into the guard profile. A change here is a
+ * change of the catalogue first.
  */
 public final class SystemRoles {
 

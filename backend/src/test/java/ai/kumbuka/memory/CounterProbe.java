@@ -18,9 +18,9 @@ import java.lang.annotation.Target;
  * written by hand, or checks a production answer against one, and so imports
  * nothing from the production packages (C22.5, ADR-0039).
  *
- * <p>{@link CounterProbeIndependenceTest} holds every class so marked to that.
- * A probe whose expectation comes from the artefact it checks is consistent
- * with it by construction and proves nothing.
+ * <p>{@code CounterProbeIndependenceProbe} of the conformance kit holds every
+ * class so marked to that. A probe whose expectation comes from the artefact
+ * it checks is consistent with it by construction and proves nothing.
  */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)

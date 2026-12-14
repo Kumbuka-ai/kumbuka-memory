@@ -214,9 +214,9 @@ class AssistantRefusalIT {
 
     @Test
     @TestSecurity(user = SubstrateDatabaseResource.PROBE_SUBJECT, roles = "owner")
-    void a_create_onto_a_standing_entry_is_already_exists_and_offers_read_then_update() {
+    void a_create_onto_a_standing_entry_is_address_occupied_and_offers_read_then_update() {
         Mcp.Result refusal = create("convention", KEY, "convention", "a second one");
-        assertRefusal(refusal, "ALREADY_EXISTS", CREATE, Map.of("call", CREATE));
+        assertRefusal(refusal, "ADDRESS_OCCUPIED", CREATE, Map.of("call", CREATE));
         assertConcernsAVisibleEntry(refusal, List.of(READ, UPDATE));
     }
 

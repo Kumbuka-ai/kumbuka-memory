@@ -11,6 +11,7 @@ import ai.kumbuka.memory.contract.Mcp;
 import ai.kumbuka.memory.platform.PlatformFixture;
 import ai.kumbuka.memory.tenancy.SubstrateDatabaseResource;
 import ai.kumbuka.memory.tenancy.ConfiguredTenantResolver;
+import ai.kumbuka.memory.tenancy.SwitchableTenant;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.junit.QuarkusMock;
 import io.quarkus.test.junit.QuarkusTest;
@@ -163,24 +164,5 @@ class ForeignTenantCursorIT {
                 foreign)
             .isTrue();
         assertThat(foreign.reason()).isEqualTo("CURSOR_FOREIGN");
-    }
-
-    /**
-     * The tenant resolver, switchable between the two estates within one probe.
-     * A subclass of the bean it stands in for, because that is what a mock of
-     * a normal-scoped bean has to be.
-     */
-    static final class SwitchableTenant extends ConfiguredTenantResolver {
-
-        private volatile UUID current = UUID.fromString(SubstrateDatabaseResource.TENANT_ID);
-
-        void actAs(String tenantId) {
-            current = UUID.fromString(tenantId);
-        }
-
-        @Override
-        public UUID currentTenant() {
-            return current;
-        }
     }
 }

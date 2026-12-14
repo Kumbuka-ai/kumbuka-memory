@@ -13,11 +13,11 @@ import ai.kumbuka.memory.domain.EntryView;
 import ai.kumbuka.memory.domain.MemoryException;
 import ai.kumbuka.memory.surface.AddressParser;
 import ai.kumbuka.memory.surface.AssistantVerb;
-import ai.kumbuka.memory.surface.CallException;
 import ai.kumbuka.memory.surface.CallerActor;
 import ai.kumbuka.memory.surface.PermissionRefusal;
 import ai.kumbuka.memory.surface.PlatformLog;
-import ai.kumbuka.memory.surface.ReasonCatalogue;
+import ai.kumbuka.memory.surface.RefusalCatalogue;
+import ai.kumbuka.memory.surface.RefusalCode;
 import ai.kumbuka.memory.surface.SurfaceException;
 import ai.kumbuka.memory.surface.UnexpectedFailures;
 import ai.kumbuka.memory.surface.VerbSurface;
@@ -43,21 +43,22 @@ import java.util.Optional;
  * outermost edge, and with {@code McpAdapter} the only place a refusal is
  * caught (C8.2).
  *
- * <p>One mapper per type, nested here: the transport's refusals, the
- * refusals of a call's arguments, the domain's, and everything else, which is
- * ours and answered as {@code UNEXPECTED_FAILURE} with a reference (C8.3).
+ * <p>One mapper per type, nested here: the refusals of grammar and transport,
+ * the refusals of a call's arguments among them, the domain's, and everything
+ * else, which is ours and answered as {@code UNEXPECTED_FAILURE} with a
+ * reference (C8.3).
  * Each refusal is answered on the surface the request names (C14.4): in the
  * generic vocabulary, or with {@code Kumbuka-Surface: assistant} as the
  * service's own MCP adapter answers it. The status is the same on both.
  *
  * <h2>The status is not a judgement made here</h2>
  *
- * For a transport refusal the status travels on the reason itself. For a
- * domain refusal it is decided by the table below — one entry per reason, no
- * default branch that swallows a new one. A {@code switch} over an enum with
- * no default is what makes an added reason a compile error rather than a
- * silent 500, and this is exactly where a silent 500 would be indefensible:
- * the reasons are the published contract of the surface.
+ * Every refusal reaches the caller under a code of {@link RefusalCode}, and
+ * the status is the code's (C8.5): one switch per refusal type, no default
+ * branch that swallows a new reason. A {@code switch} over an enum with no
+ * default is what makes an added reason a compile error rather than a silent
+ * 500, and a silent 500 would be indefensible here: the codes are the
+ * published contract of the surface.
  *
  * <h2>The two statuses that look wrong and are not</h2>
  *
@@ -94,16 +95,27 @@ public class RefusalMapper implements ExceptionMapper<SurfaceException> {
      */
 
     @Inject RestCall call;
+    @Inject VerbSurface verbs;
+    @Inject CallerActor caller;
 
     @Override
     public Response toResponse(SurfaceException e) {
         PlatformLog.refused(PlatformLog.RefusalCode.of(e.reason()));
+        int status = RefusalCode.of(e.reason()).status();
+        if (e.concernsArguments()) {
+            // A refusal of a call's arguments: one the call does not declare,
+            // one it needs and did not get, one not of the declared kind.
+            AssistantVerb verb = verbOf(call);
+            return answer(status, call.assistant()
+                ? AssistantRefusals.of(verb, e, seen(call, verbs, caller, Optional.empty()))
+                : Payloads.RefusalPayload.argumentsOf(verb, e, call.named(verb)), null);
+        }
         // The surface header is refused before the route is matched, and so
         // names no call; every other transport refusal names the call where
         // the route had resolved one.
         Optional<String> attempted = e.reason() == SurfaceException.Reason.HEADER_INVALID
             ? Optional.empty() : call.verb().map(call::named);
-        return answer(e.reason().status(), Payloads.RefusalPayload.of(e, attempted,
+        return answer(status, Payloads.RefusalPayload.of(e, attempted,
             e.carried().stream().map(call::named).toList()), e.allow().orElse(null));
     }
 
@@ -155,7 +167,7 @@ public class RefusalMapper implements ExceptionMapper<SurfaceException> {
         try {
             return Optional.of(verbs.read(caller.current(), AddressParser.complete(target.get()))
                 .entry());
-        } catch (MemoryException | CallException unreadable) {
+        } catch (MemoryException | SurfaceException unreadable) {
             // The read's own refusal: the caller may not see the entry, or
             // there is none.
             return Optional.empty();
@@ -170,28 +182,6 @@ public class RefusalMapper implements ExceptionMapper<SurfaceException> {
             UnexpectedFailures.logged(call.verb().map(AssistantVerb::verbName).orElse(null),
                 failure);
             return Optional.empty();
-        }
-    }
-
-    /**
-     * The refusals of a call's arguments: one the call does not declare, one
-     * it needs and did not get, one not of the declared kind. 400, as the
-     * assistant surface's argument refusals are.
-     */
-    @Provider
-    public static class Arguments implements ExceptionMapper<CallException> {
-
-        @Inject RestCall call;
-        @Inject VerbSurface verbs;
-        @Inject CallerActor caller;
-
-        @Override
-        public Response toResponse(CallException e) {
-            PlatformLog.refused(PlatformLog.RefusalCode.of(e.reason()));
-            AssistantVerb verb = verbOf(call);
-            return answer(400, call.assistant()
-                ? AssistantRefusals.of(verb, e, seen(call, verbs, caller, Optional.empty()))
-                : Payloads.RefusalPayload.of(verb, e, call.named(verb)), null);
         }
     }
 
@@ -219,90 +209,18 @@ public class RefusalMapper implements ExceptionMapper<SurfaceException> {
                 PlatformLog.sessionNotBound(code);
             }
             AssistantVerb verb = verbOf(call);
-            int status = statusOf(e.reason());
-            ReasonCatalogue.Reason reason =
-                ReasonCatalogue.of(ReasonCatalogue.wireCode(e.reason().name()));
-            // A reason the assistant surface does not answer is worded in the
+            RefusalCatalogue.Entry reason = RefusalCatalogue.of(RefusalCode.of(e.reason()));
+            int status = reason.code().status();
+            // A code the assistant surface does not answer is worded in the
             // generic form, naming the call as the caller's surface names it:
             // that form at least says what it was, rather than wording it in a
             // vocabulary it has no entry in.
-            if (!call.assistant() || reason.reach() != ReasonCatalogue.Reach.BOTH) {
+            if (!call.assistant() || reason.reach() != RefusalCatalogue.Reach.BOTH) {
                 return answer(status, Payloads.RefusalPayload.of(verb, e, call.named(verb)),
                     null);
             }
             return answer(status, AssistantRefusals.of(verb, e, reason,
                 seen(call, verbs, caller, Optional.of(e))), null);
-        }
-
-        /**
-         * One status per domain reason.
-         *
-         * <p>No {@code default}. A reason added to the domain must be given a
-         * status here, and the compiler is what asks for it — the alternative
-         * is a new refusal quietly becoming a 500 in a deployment nobody is
-         * watching.
-         */
-        public static int statusOf(MemoryException.Reason reason) {
-            return switch (reason) {
-
-                // The call is malformed, and no scope had to be known to say
-                // so. Grammar is the one family of check that runs before the
-                // scope is resolved, precisely because it discloses nothing.
-                // An unknown argument and an argument of the wrong value are
-                // here too: this service declares no filter fields per scope,
-                // so both are decided without one (DEC-0042).
-                case ADDRESS_MALFORMED, KEY_MALFORMED, SELECTOR_ABSENT,
-                     SELECTOR_MISMATCHED, UPDATE_EMPTY, CONTENT_ABSENT,
-                     CONTENT_OVERSIZE, PAGE_SIZE_REJECTED, CURSOR_MALFORMED,
-                     CURSOR_FOREIGN, SORT_UNDECLARED, ARGUMENT_UNKNOWN,
-                     ARGUMENT_INVALID -> 400;
-
-                // Not this caller. SCOPE_READ_ONLY is not a 404: the caller
-                // can already see this scope — the directory answered for it —
-                // so saying "you may not write here" reveals nothing a 404
-                // would withhold, and a 404 would send somebody looking for a
-                // typo in an address that is correct.
-                // ROLE_INSUFFICIENT is the permission the method declares and
-                // the call does not hold; the permission check decided it, and
-                // a caller that holds no permission of this service at all is
-                // answered NOT_FOUND instead (PermissionRefusal).
-                case SCOPE_READ_ONLY, ROLE_INSUFFICIENT, ACTOR_UNKNOWN -> 403;
-
-                // Nothing there — or nothing this subject may know is there.
-                // One status for the two, as they carry one code and one
-                // message: a status that differed would separate them again
-                // below the envelope.
-                case ENTRY_ABSENT, SCOPE_UNRESOLVED -> 404;
-
-                // The address or the entry is real and the state says no.
-                // ALREADY_EXISTS is the occupied address. SCOPE_LOCKED is here
-                // and not with the 403s: a lock is the scope's own state, it
-                // is lifted where it was set, and the same caller with the
-                // same token gets through once it is. A spent idempotency key
-                // is the ledger's state: the key speaks for another call.
-                case ALREADY_EXISTS, SCOPE_LOCKED, IDEMPOTENCY_KEY_REUSED -> 409;
-
-                // The conflict token, as HTTP puts a precondition: a stale one
-                // failed it, and a missing one was required (C8.7).
-                case CONFLICT_TOKEN_STALE -> 412;
-                case CONFLICT_TOKEN_MISSING -> 428;
-
-                // Vocabulary: the call parses and names something that is not
-                // part of the offering. A type this service does not carry, a
-                // selector reserved for the service, a reference that may not
-                // be stored at all. No PREDICATE_UNKNOWN: this service declares
-                // no filter fields per scope, so an unknown filter is an
-                // unknown argument (DEC-0042).
-                // A tag is the scope's vocabulary as well: one the scope does
-                // not declare, or one it has withdrawn.
-                case TYPE_UNKNOWN, SELECTOR_RESERVED,
-                     FIELD_IMMUTABLE, REFERENCE_CREDENTIAL_BEARING,
-                     VALUE_UNDECLARED, VALUE_WITHDRAWN -> 422;
-
-                // Ours, not the caller's: the session contract was not bound,
-                // and no retry of theirs will fix it.
-                case SESSION_NOT_BOUND -> 500;
-            };
         }
     }
 

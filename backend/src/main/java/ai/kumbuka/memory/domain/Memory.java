@@ -85,7 +85,7 @@ public class Memory {
      * The platform scope this entry belongs to. Stored, never resolved from
      * here: resolving it is a runtime read of the platform's published access
      * contract through
-     * {@link ai.kumbuka.memory.platform.ScopeDirectory}, not a schema-level
+     * {@link Scopes}, not a schema-level
      * reference — which is why there is no foreign key and no join.
      */
     @Column(name = "scope_id", nullable = false)

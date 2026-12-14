@@ -30,11 +30,12 @@ import ai.kumbuka.memory.domain.Patch;
 import ai.kumbuka.memory.surface.AddressParser;
 import ai.kumbuka.memory.surface.AssistantVerb;
 import ai.kumbuka.memory.surface.AssistantVerb.Names;
-import ai.kumbuka.memory.surface.CallException;
 import ai.kumbuka.memory.surface.CallerActor;
 import ai.kumbuka.memory.surface.PermissionRefusal;
 import ai.kumbuka.memory.surface.PlatformLog;
-import ai.kumbuka.memory.surface.ReasonCatalogue;
+import ai.kumbuka.memory.surface.RefusalCatalogue;
+import ai.kumbuka.memory.surface.RefusalCode;
+import ai.kumbuka.memory.surface.SurfaceException;
 import ai.kumbuka.memory.surface.Texts;
 import ai.kumbuka.memory.surface.UnexpectedFailures;
 import ai.kumbuka.memory.surface.VerbSurface;
@@ -217,7 +218,7 @@ public class McpAdapter {
         try {
             CallArguments in = new CallArguments(verb, args);
             return transaction.run(() -> content(invoke(verb, in), false));
-        } catch (CallException e) {
+        } catch (SurfaceException e) {
             PlatformLog.assistantRefused(PlatformLog.RefusalCode.of(e.reason()));
             return refused(AssistantRefusals.of(verb, e, seen(verb, args, Optional.empty())));
         } catch (ForbiddenException e) {
@@ -257,11 +258,11 @@ public class McpAdapter {
 
     /** Whether a refusal of the domain is one this surface answers as a refusal. */
     private static boolean foreseen(MemoryException e) {
-        return reasonOf(e).reach() == ReasonCatalogue.Reach.BOTH;
+        return reasonOf(e).reach() == RefusalCatalogue.Reach.BOTH;
     }
 
-    private static ReasonCatalogue.Reason reasonOf(MemoryException e) {
-        return ReasonCatalogue.of(ReasonCatalogue.wireCode(e.reason().name()));
+    private static RefusalCatalogue.Entry reasonOf(MemoryException e) {
+        return RefusalCatalogue.of(RefusalCode.of(e.reason()));
     }
 
     /**

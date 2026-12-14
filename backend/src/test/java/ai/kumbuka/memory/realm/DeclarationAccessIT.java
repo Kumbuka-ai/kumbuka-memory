@@ -7,7 +7,7 @@
  */
 package ai.kumbuka.memory.realm;
 
-import ai.kumbuka.memory.architecture.DeclarationShapeTest;
+import ai.kumbuka.guards.statics.declaration.DeclarationShape;
 import ai.kumbuka.memory.platform.PlatformFixture;
 import ai.kumbuka.memory.tenancy.SubstrateDatabaseResource;
 import io.quarkus.test.common.QuarkusTestResource;
@@ -37,10 +37,10 @@ import static org.assertj.core.api.Assertions.assertThat;
  * bound it there, {@code /api} and {@code /mcp/declaration}, answer what every
  * unknown path answers.
  *
- * <p>The shape of what is served is checked against the schema in the test
- * tree, through {@link DeclarationShapeTest#violations}: the declaration
- * carries the texts of the message bundles, which only the running service
- * can render.
+ * <p>The shape of what is served is checked against the schema of the
+ * conformance kit, through its {@code DeclarationShape.violations}: the
+ * declaration carries the texts of the message bundles, which only the running
+ * service can render.
  */
 @QuarkusTest
 @QuarkusTestResource(value = SubstrateDatabaseResource.class, restrictToAnnotatedClass = true)
@@ -142,9 +142,9 @@ class DeclarationAccessIT {
     void the_served_declaration_has_the_contract_shape() {
         Map<String, Object> declaration = read(memberToken(), DECLARATION).jsonPath().getMap("$");
 
-        assertThat(DeclarationShapeTest.violations(declaration))
-            .as("the declaration, as served, against the schema of C5.3 to C5.5 held in the "
-                + "test tree")
+        assertThat(DeclarationShape.violations(declaration))
+            .as("the declaration, as served, against the schema of C5.3 to C5.5 the "
+                + "conformance kit holds")
             .isEmpty();
     }
 

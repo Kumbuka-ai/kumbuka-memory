@@ -5,7 +5,7 @@
  * General Public License v3.0 only. See the LICENSE file in the
  * repository root for the full licence text.
  */
-package ai.kumbuka.memory.platform;
+package ai.kumbuka.memory.domain;
 
 /**
  * What a call is about to do in a scope.

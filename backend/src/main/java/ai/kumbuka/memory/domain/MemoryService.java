@@ -7,9 +7,6 @@
  */
 package ai.kumbuka.memory.domain;
 
-import ai.kumbuka.memory.platform.Access;
-import ai.kumbuka.memory.platform.ScopeDirectory;
-import ai.kumbuka.memory.platform.TagDirectory;
 import ai.kumbuka.memory.repository.EntryTagRepository;
 import ai.kumbuka.memory.repository.IdempotencyRepository;
 import ai.kumbuka.memory.repository.MemoryRepository;
@@ -114,8 +111,8 @@ public class MemoryService {
     /** The argument a tag travels in, and the one its refusals name. */
     private static final String TAG = "tag";
 
-    @Inject ScopeDirectory scopes;
-    @Inject TagDirectory vocabulary;
+    @Inject Scopes scopes;
+    @Inject TagVocabulary vocabulary;
     @Inject MemoryRepository entries;
     @Inject EntryTagRepository assignments;
     @Inject IdempotencyRepository ledger;
@@ -174,7 +171,7 @@ public class MemoryService {
     public Written<EntryView> create(Actor actor, String scope, String entryKey, Draft draft,
                                      IdempotencyKey key) {
         EntryAddress address = EntryAddress.ofKey(scope, entryKey);
-        ScopeDirectory.ScopeAccess resolved =
+        ScopeAccess resolved =
             scopes.resolve(actor.subject(), address.scope(), Access.WRITE);
         refuseFixed(draft.fixed());
 
@@ -236,7 +233,7 @@ public class MemoryService {
     @PermissionsAllowed(value = MemoryPermission.READ, permission = ScopePermission.class,
         params = MemoryPermission.SCOPE_ARGUMENT)
     public EntryView read(Actor actor, String scope, String entryKey) {
-        ScopeDirectory.ScopeAccess resolved = scopes.resolve(actor.subject(), scope, Access.READ);
+        ScopeAccess resolved = scopes.resolve(actor.subject(), scope, Access.READ);
         Memory entry = entries.findInScope(resolved.scopeId(), entryKey, actor.subject())
             .orElseThrow(MemoryService::absent);
         return view(entry, resolved.slug(), writable(resolved));
@@ -271,7 +268,7 @@ public class MemoryService {
     public EntryView readByLogicalId(Actor actor, UUID logicalId) {
         Memory entry = entries.findByLogicalId(logicalId, actor.subject())
             .orElseThrow(MemoryService::absent);
-        ScopeDirectory.ScopeAccess resolved =
+        ScopeAccess resolved =
             scopes.visibleScopeOf(actor.subject(), entry.scopeId)
                 .orElseThrow(MemoryService::absent);
         return self.read(actor, resolved.slug(), entry.key);
@@ -300,7 +297,7 @@ public class MemoryService {
         params = MemoryPermission.SCOPE_ARGUMENT)
     public Written<EntryView> update(Actor actor, String scope, String entryKey,
                                      @Nullable String conflictToken, Patch patch) {
-        ScopeDirectory.ScopeAccess resolved = scopes.resolve(actor.subject(), scope, Access.WRITE);
+        ScopeAccess resolved = scopes.resolve(actor.subject(), scope, Access.WRITE);
         refuseFixed(patch.fixed());
         Memory entry = entries.lockInScope(resolved.scopeId(), entryKey, actor.subject())
             .orElseThrow(MemoryService::absent);
@@ -358,7 +355,7 @@ public class MemoryService {
     public Written<Withdrawn> withdraw(Actor actor, String scope, String entryKey,
                                        @Nullable String conflictToken) {
         EntryAddress address = EntryAddress.ofKey(scope, entryKey);
-        ScopeDirectory.ScopeAccess resolved = scopes.resolve(actor.subject(), scope, Access.WRITE);
+        ScopeAccess resolved = scopes.resolve(actor.subject(), scope, Access.WRITE);
         Memory entry = entries.lockInScope(resolved.scopeId(), entryKey, actor.subject())
             .orElseThrow(MemoryService::absent);
 
@@ -407,11 +404,11 @@ public class MemoryService {
         params = MemoryPermission.SCOPE_ARGUMENT)
     public Written<EntryView> tagAttach(Actor actor, String scope, String entryKey,
                                         String token) {
-        ScopeDirectory.ScopeAccess resolved = scopes.resolve(actor.subject(), scope, Access.WRITE);
+        ScopeAccess resolved = scopes.resolve(actor.subject(), scope, Access.WRITE);
         Memory entry = entries.lockInScope(resolved.scopeId(), entryKey, actor.subject())
             .orElseThrow(MemoryService::absent);
 
-        TagDirectory.Tag tag = vocabulary.inScope(resolved.scopeId(), token)
+        TagVocabulary.Tag tag = vocabulary.inScope(resolved.scopeId(), token)
             .orElseThrow(MemoryService::tagUndeclared);
         if (tag.isRetired()) {
             throw MemoryException.offending(MemoryException.Reason.VALUE_WITHDRAWN, List.of(TAG));
@@ -445,11 +442,11 @@ public class MemoryService {
         params = MemoryPermission.SCOPE_ARGUMENT)
     public Written<EntryView> tagDetach(Actor actor, String scope, String entryKey,
                                         String token) {
-        ScopeDirectory.ScopeAccess resolved = scopes.resolve(actor.subject(), scope, Access.WRITE);
+        ScopeAccess resolved = scopes.resolve(actor.subject(), scope, Access.WRITE);
         Memory entry = entries.lockInScope(resolved.scopeId(), entryKey, actor.subject())
             .orElseThrow(MemoryService::absent);
 
-        TagDirectory.Tag tag = vocabulary.inScope(resolved.scopeId(), token)
+        TagVocabulary.Tag tag = vocabulary.inScope(resolved.scopeId(), token)
             .orElseThrow(MemoryService::tagUndeclared);
         if (assignments.delete(entry, tag.id()) > 0) {
             return new Written<>(view(entry, resolved.slug(), true), entry);
@@ -485,9 +482,9 @@ public class MemoryService {
     @Transactional
     @PermissionsAllowed(value = MemoryPermission.READ, permission = ScopePermission.class,
         params = MemoryPermission.SCOPE_ARGUMENT)
-    public Page query(Actor actor, String scope, @Nullable String selector,
+    public EntryListing query(Actor actor, String scope, @Nullable String selector,
                       Narrowing narrowing, PageRequest request) {
-        ScopeDirectory.ScopeAccess resolved = scopes.resolve(actor.subject(), scope, Access.READ);
+        ScopeAccess resolved = scopes.resolve(actor.subject(), scope, Access.READ);
         // The type is the service's vocabulary, so it is checked once the
         // scope is known to be visible: an invisible scope answers NOT_FOUND
         // whatever type was asked for, as C1.3 orders the checks.
@@ -495,12 +492,12 @@ public class MemoryService {
         @Nullable String text = narrowing.text();
         @Nullable String tag = narrowing.tag();
         @Nullable String token = tag == null || tag.isBlank() ? null : tag;
-        Optional<TagDirectory.Tag> named = token == null ? Optional.empty()
+        Optional<TagVocabulary.Tag> named = token == null ? Optional.empty()
             : vocabulary.inScope(resolved.scopeId(), token);
         QueryFilter filter = new QueryFilter(
             type == null || type.isBlank() ? null : knownType(type),
             text == null || text.isBlank() ? null : text,
-            named.map(TagDirectory.Tag::id).orElse(null));
+            named.map(TagVocabulary.Tag::id).orElse(null));
 
         PageCursor.Binding binding = new PageCursor.Binding(PageCursor.mark(resolved.scopeId()),
             selector, PageCursor.fingerprint(filter.type(), filter.text(), token), request.sort(),
@@ -512,7 +509,7 @@ public class MemoryService {
         }
 
         if (token != null && named.isEmpty()) {
-            return new Page(List.of(), null,
+            return new EntryListing(new Page<>(List.of(), Optional.empty()),
                 entries.unaddressableIn(resolved.scopeId(), actor.subject()));
         }
 
@@ -527,12 +524,12 @@ public class MemoryService {
                 tagsOf.getOrDefault(entry.logicalId, List.of())))
             .toList();
 
-        @Nullable String next = null;
+        Optional<String> next = Optional.empty();
         if (page.more() && !page.entries().isEmpty()) {
             Memory last = page.entries().get(page.entries().size() - 1);
-            next = new PageCursor(binding, last.key, last.createdAt).encode();
+            next = Optional.of(new PageCursor(binding, last.key, last.createdAt).encode());
         }
-        return new Page(views, next, page.unaddressable());
+        return new EntryListing(new Page<>(views, next), page.unaddressable());
     }
 
     // ======================================================================
@@ -657,7 +654,7 @@ public class MemoryService {
      * write from the refusal instead of reading again.
      */
     private void requireCurrentToken(@Nullable String presented, Memory entry,
-                                     ScopeDirectory.ScopeAccess scope) {
+                                     ScopeAccess scope) {
         if (presented == null || presented.isBlank()) {
             throw new MemoryException(MemoryException.Reason.CONFLICT_TOKEN_MISSING);
         }
@@ -679,7 +676,7 @@ public class MemoryService {
      * caller sent (DEC-0042).
      */
     private static MemoryException occupied() {
-        return new MemoryException(MemoryException.Reason.ALREADY_EXISTS);
+        return new MemoryException(MemoryException.Reason.ADDRESS_OCCUPIED);
     }
 
     /**
@@ -698,7 +695,7 @@ public class MemoryService {
      * permissions the call holds, what decides `next`; whether a write
      * succeeds is the permission check and the lock, never this.
      */
-    private static boolean writable(ScopeDirectory.ScopeAccess scope) {
+    private static boolean writable(ScopeAccess scope) {
         return !scope.locked();
     }
 

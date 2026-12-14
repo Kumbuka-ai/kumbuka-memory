@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 JBAConsult - Architekturberatung Johannes Bayer-Albert
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * This file is part of Kumbuka and is licensed under the GNU Affero
+ * General Public License v3.0 only. See the LICENSE file in the
+ * repository root for the full licence text.
+ */
 package ai.kumbuka.memory.contract;
 
 import ai.kumbuka.memory.surface.CatalogueWithAGap;
@@ -17,13 +24,13 @@ import java.util.Set;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * A real start of the application, refused because the reason catalogue
- * leaves out a reason the service can raise (DEC-0043).
+ * A real start of the application, refused because the refusal catalogue
+ * leaves out a code the service answers with (C8.5, DEC-0043).
  *
  * <p>The application is started whole — database, migrations, every other
  * start check — with one difference: the catalogue the start is checked
  * against lacks one entry. It must not come up, and what it says on the way
- * down must name the reason, so that the failure observed here is this one
+ * down must name the problem, so that the failure observed here is this one
  * and not a database that was not there.
  */
 @QuarkusMainTest
@@ -46,17 +53,17 @@ class CatalogueStartIT {
     }
 
     @Test
-    void the_application_does_not_start_and_names_the_undeclared_reason(
+    void the_application_does_not_start_and_names_the_incomplete_catalogue(
             QuarkusMainLauncher launcher) {
         LaunchResult started = launcher.launch();
 
         String said = started.getOutput() + "\n" + started.getErrorOutput();
         assertThat(started.exitCode())
-            .as("a reason the service can raise is not in the catalogue, so the "
+            .as("a code the service answers with is not in the catalogue, so the "
                 + "application does not start. It said:%n%s", said)
             .isNotZero();
         // The line names the problem by its constant and carries no free text
-        // (DEC-0051): which reason is left out stays in the exception.
+        // (DEC-0051): which code is left out stays in the exception.
         assertThat(said)
             .as("and it names the problem, so that this failure is told apart from any "
                 + "other a start can have")
