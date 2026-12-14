@@ -200,7 +200,7 @@ is the cause (DEC-0042).
 | `SELECTOR_ABSENT` | `<call> was given a key that names no selector. The part of a key before its first dot is the selector the entry stands under. Write the key as <selector>.<id>.` | Write the key as <selector>.<id>. |
 | `SELECTOR_RESERVED` | `The selector of this key is reserved for entries the service lays down itself. Choose another selector for the key, such as decision, convention or constraint.` | Choose another selector for the key, such as decision, convention or constraint. |
 | `SELECTOR_MISMATCHED` | `The key begins with another selector than the one <call> names. Make the selector argument and the part of the key before its first dot the same.` | Make the selector argument and the part of the key before its first dot the same. |
-| `ALREADY_EXISTS` | `<call> is refused: an entry already stands at this address. Read the entry with <read> and change it with <update>, or create the new entry under another key.` | Read the entry with `<read>` and change it with `<update>`, or create the new entry under another key. |
+| `ADDRESS_OCCUPIED` | `<call> is refused: an entry already stands at this address. Read the entry with <read> and change it with <update>, or create the new entry under another key.` | Read the entry with `<read>` and change it with `<update>`, or create the new entry under another key. |
 | `IDEMPOTENCY_KEY_REUSED` | `<call> is refused: its idempotency key was spent within the last 24 hours on other values, or on an entry that has since been withdrawn. Send the call again with an idempotency key of its own.` | Send the call again with an idempotency key of its own. |
 | `CONFLICT_TOKEN_MISSING` | `<call> needs the conflict token of the latest read, and none arrived. Read the entry with <read> and send its conflict token with the call.` | Read the entry with `<read>` and send its conflict token with the call. |
 | `CONFLICT_TOKEN_STALE` | `<call> is refused: the entry was changed since you read it. Read the entry again with <read> and repeat the call with the new conflict token.` | Read the entry again with `<read>` and repeat the call with the new conflict token. |
@@ -372,7 +372,7 @@ and a listed call that is then refused is what the rule forbids.
   one it takes is decidable without a route, a scope or a body.
 - **The code for a write to an occupied address is not decided platform-wide** (DEC-0042, "What
   this does not settle"). This contract declares the code the service answers today,
-  `ALREADY_EXISTS`.
+  `ADDRESS_OCCUPIED`.
 - **A reference is removed by sending it as the empty text** on `memory_update`, on this surface
   and on the generic one alike. `null` is absence and leaves the reference as it is
   (C7.4); the empty text is the removal's own form.

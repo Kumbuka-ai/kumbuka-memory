@@ -147,7 +147,7 @@ public enum AssistantVerb {
 
     AssistantVerb(String call, List<Argument> top, List<Argument> fields) {
         this.call = call;
-        this.verbName = new VerbName(call);
+        this.verbName = VerbName.of(call);
         this.topArguments = List.copyOf(top);
         this.fieldArguments = List.copyOf(fields);
     }

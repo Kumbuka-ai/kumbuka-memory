@@ -13,12 +13,11 @@ import ai.kumbuka.memory.domain.EntryAddress;
 import ai.kumbuka.memory.domain.IdempotencyKey;
 import ai.kumbuka.memory.domain.MemoryException;
 import ai.kumbuka.memory.domain.MemoryService;
-import ai.kumbuka.memory.domain.Page;
+import ai.kumbuka.memory.domain.EntryListing;
 import ai.kumbuka.memory.surface.AddressParser;
 import ai.kumbuka.memory.surface.ArgumentName;
 import ai.kumbuka.memory.surface.AssistantVerb;
 import ai.kumbuka.memory.surface.CallerActor;
-import ai.kumbuka.memory.surface.SurfaceDeclaration;
 import ai.kumbuka.memory.surface.SurfaceException;
 import ai.kumbuka.memory.surface.VerbSurface;
 import ai.kumbuka.memory.tenancy.TenantBound;
@@ -65,10 +64,10 @@ import java.util.UUID;
  *
  * The scheme is not part of the path — it is the routing decision one layer
  * out — so what this service sees is {@code {scope}/{selector}/{id}}. Three
- * depths, and each one offers exactly what the verb set has at it:
+ * depths, and each one offers exactly what the verb set has at it; the two
+ * literal paths are {@link DeclarationResource} and {@link WhoamiResource}:
  *
  * <pre>
- *   GET    /api/declaration                 the service's declaration
  *   GET    /api/{scope}                     query, over every selector
  *   GET    /api/{uuid}                      read, by technical address
  *   POST   /api/{scope}:digest              digest
@@ -128,35 +127,6 @@ public class EntryResource {
     @Inject CallerActor caller;
     @Inject ObjectMapper json;
     @Inject RestCall call;
-
-    // ======================================================================
-    // Scheme depth
-    // ======================================================================
-
-    /**
-     * GET at the declaration's own path: the service's declaration (C5.1,
-     * ADR-0039), with its version as the {@code ETag}, so that a reader can
-     * ask whether it changed without reading it. The one path that serves it;
-     * {@code /api} itself carries no route.
-     *
-     * <p>Every verb with its identity, effect class, arguments, answer,
-     * refusals and texts, and the version they carry together -- the statement
-     * the router builds its surface from. A literal path beside the scope
-     * template: of the routes under {@code /api/declaration} it takes the GET
-     * at that path alone, and a scope of that name keeps every deeper one.
-     *
-     * <p>Authenticated as every other route of this surface, and with no role:
-     * the declaration is a statement about the scheme, the same for every
-     * caller who may reach the service (C5.2).
-     */
-    @GET
-    @Path("declaration")
-    public Response declaration() {
-        Map<String, Object> declaration = SurfaceDeclaration.asMap();
-        return Response.ok(declaration)
-            .tag(new EntityTag(String.valueOf(declaration.get("version"))))
-            .build();
-    }
 
     // ======================================================================
     // Scope depth
@@ -415,7 +385,7 @@ public class EntryResource {
      */
     private Response query(String scope, @Nullable String selector, UriInfo uri) {
         call.is(AssistantVerb.QUERY);
-        Page page = verbs.query(caller.current(), scope, selector,
+        EntryListing page = verbs.query(caller.current(), scope, selector,
             Payloads.query(parametersOf(uri)));
         return Response.ok(call.assistant()
             ? AssistantPayloads.AssistantPagePayload.of(page)

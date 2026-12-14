@@ -8,7 +8,8 @@
 package ai.kumbuka.memory.adapter.payload;
 
 import ai.kumbuka.memory.contract.Contract;
-import ai.kumbuka.memory.surface.ReasonCatalogue;
+import ai.kumbuka.memory.surface.RefusalCatalogue;
+import ai.kumbuka.memory.surface.RefusalCode;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -30,7 +31,7 @@ class NotFoundWordingTest {
         String fixed = Contract.notFoundMessage();
         assertThat(fixed).as("section 4.3 states a message").isNotBlank();
 
-        ReasonCatalogue.Reason notFound = ReasonCatalogue.of(ReasonCatalogue.NOT_FOUND);
+        RefusalCatalogue.Entry notFound = RefusalCatalogue.of(RefusalCode.NOT_FOUND);
         assertThat(notFound.messageTemplate() + " " + notFound.remedyTemplate())
             .as("one wording for both surfaces; a second would tell a caller which surface "
                 + "answered")

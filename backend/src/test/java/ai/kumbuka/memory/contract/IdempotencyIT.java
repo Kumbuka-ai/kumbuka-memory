@@ -148,7 +148,7 @@ class IdempotencyIT {
             .post(COLLECTION);
         assertThat(first.statusCode()).isEqualTo(201);
         assertThat(repeat.statusCode()).isEqualTo(409);
-        assertThat(repeat.jsonPath().getString("reason")).isEqualTo("ALREADY_EXISTS");
+        assertThat(repeat.jsonPath().getString("reason")).isEqualTo("ADDRESS_OCCUPIED");
         assertThat(SurfaceFixture.countRows("SELECT count(*) FROM memory.idempotency_key"))
             .as("a create without a key spends none").isZero();
     }

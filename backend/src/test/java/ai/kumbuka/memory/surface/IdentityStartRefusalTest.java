@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 JBAConsult - Architekturberatung Johannes Bayer-Albert
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * This file is part of Kumbuka and is licensed under the GNU Affero
+ * General Public License v3.0 only. See the LICENSE file in the
+ * repository root for the full licence text.
+ */
 package ai.kumbuka.memory.surface;
 
 import io.smallrye.config.PropertiesConfigSource;
@@ -5,13 +12,9 @@ import io.smallrye.config.SmallRyeConfigBuilder;
 import org.eclipse.microprofile.config.Config;
 import org.junit.jupiter.api.Test;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -30,33 +33,15 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * <p>The core carries the same guard because the pin shipped mis-pathed once
  * and nothing noticed until somebody looked at a row.
  *
- * <h2>Why the shipped file is read as well</h2>
+ * <h2>What is held here, and what the conformance kit holds</h2>
  *
- * The test profile disables the bearer tenant, so the guard stands down when
- * the suite boots and the shipped values are never exercised by it. Reading
- * the artefact is what closes that gap: the running configuration cannot
- * answer a question about the file a deployment ships.
+ * The shipped configuration -- the principal pinned to the subject, the
+ * audience set from its variable -- and that the guard runs at the start are
+ * held by {@code IdentityConfigurationGuardProbe} of the conformance kit. What
+ * stays here is the guard's own behaviour, which only its unit test can show:
+ * each configuration it refuses, observed refusing, and the two it lets start.
  */
-class IdentityConfigurationGuardTest {
-
-    private static final Path SHIPPED = Path.of("src/main/resources/application.properties");
-
-    @Test
-    void the_shipped_configuration_pins_the_principal_and_names_an_audience()
-            throws IOException {
-        String shipped = Files.readString(SHIPPED);
-
-        assertThat(shipped)
-            .as("the acting identity is derived from the token's stable subject, never "
-                + "from a display name: Quarkus falls through upn -> preferred_username -> "
-                + "sub for a service application unless it is pinned")
-            .contains(IdentityConfigurationGuard.PRINCIPAL_CLAIM_KEY + "="
-                + IdentityConfigurationGuard.EXPECTED_PRINCIPAL_CLAIM);
-        assertThat(shipped)
-            .as("and the platform's one audience (ADR-0034) is configured, with the "
-                + "environment variable a deployment overrides it with")
-            .contains(IdentityConfigurationGuard.AUDIENCE_KEY + "=${MEMORY_OIDC_AUDIENCE:");
-    }
+class IdentityStartRefusalTest {
 
     @Test
     void a_principal_resolved_from_anything_but_the_subject_refuses_the_start() {

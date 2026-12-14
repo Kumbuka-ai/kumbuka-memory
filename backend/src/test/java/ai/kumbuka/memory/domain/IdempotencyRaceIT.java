@@ -42,10 +42,10 @@ import static org.assertj.core.api.Assertions.assertThat;
  * commits. Without the lock over the key the second would find no spent key
  * (the first has not committed) and go on to lay down an entry of its own,
  * meeting the first's insert at the unique index and answering
- * {@code ALREADY_EXISTS}: a retry under a key refused for being a retry.
+ * {@code ADDRESS_OCCUPIED}: a retry under a key refused for being a retry.
  *
  * <p>RED STATE, observed 2026-10-29 with the key's lock taken out of {@code
- * MemoryService}: the second create answered 409 {@code ALREADY_EXISTS}.
+ * MemoryService}: the second create answered 409 {@code ADDRESS_OCCUPIED}.
  */
 @QuarkusTest
 @QuarkusTestResource(value = SubstrateDatabaseResource.class, restrictToAnnotatedClass = true)

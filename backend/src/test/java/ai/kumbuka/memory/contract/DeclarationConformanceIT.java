@@ -12,8 +12,8 @@ import ai.kumbuka.memory.adapter.payload.ToolPayload;
 import ai.kumbuka.memory.domain.MemoryException;
 import ai.kumbuka.memory.domain.NextStep;
 import ai.kumbuka.memory.surface.AssistantVerb;
-import ai.kumbuka.memory.surface.CallException;
-import ai.kumbuka.memory.surface.ReasonCatalogue;
+import ai.kumbuka.memory.surface.RefusalCatalogue;
+import ai.kumbuka.memory.surface.RefusalCode;
 import ai.kumbuka.memory.surface.SurfaceDeclaration;
 import ai.kumbuka.memory.surface.SurfaceException;
 import ai.kumbuka.memory.tenancy.SubstrateDatabaseResource;
@@ -114,14 +114,14 @@ class DeclarationConformanceIT {
     }
 
     // ======================================================================
-    // The reason catalogue
+    // The refusal catalogue
     // ======================================================================
 
     @Test
     void the_catalogue_declares_every_reason_of_section_4_4_and_nothing_else() {
         List<String> fromContract = new ArrayList<>(Contract.surfaceReasons());
         fromContract.addAll(Contract.genericOnlyReasons());
-        assertThat(ReasonCatalogue.byCode().keySet())
+        assertThat(RefusalCatalogue.byCode().keySet().stream().map(RefusalCode::name).toList())
             .as("a reason in neither list cannot be returned, and one in a list must be "
                 + "declared")
             .containsExactlyInAnyOrderElementsOf(fromContract);
@@ -129,33 +129,34 @@ class DeclarationConformanceIT {
 
     @Test
     void the_catalogue_covers_every_reason_the_service_can_raise() {
-        List<String> raisable = new ArrayList<>();
-        Arrays.stream(MemoryException.Reason.values()).map(Enum::name).forEach(raisable::add);
-        Arrays.stream(SurfaceException.Reason.values()).map(Enum::name).forEach(raisable::add);
-        Arrays.stream(CallException.Reason.values()).map(Enum::name).forEach(raisable::add);
-        for (String raised : raisable) {
-            assertThat(ReasonCatalogue.byCode())
+        for (MemoryException.Reason raised : MemoryException.Reason.values()) {
+            assertThat(RefusalCatalogue.byCode())
                 .as("%s can be raised, so it is declared, under its own code or the one it "
                     + "is collapsed into", raised)
-                .containsKey(ReasonCatalogue.wireCode(raised));
+                .containsKey(RefusalCode.of(raised));
         }
-        assertThat(Arrays.stream(CallException.Reason.values()).map(Enum::name).toList())
-            .as("the four reasons this surface adds")
-            .containsExactlyInAnyOrder("ARGUMENT_UNKNOWN", "ARGUMENT_MISSING",
-                "ARGUMENT_INVALID", "UNEXPECTED_FAILURE");
+        for (SurfaceException.Reason raised : SurfaceException.Reason.values()) {
+            assertThat(RefusalCatalogue.byCode())
+                .as("%s can be raised, so it is declared", raised)
+                .containsKey(RefusalCode.of(raised));
+        }
+        assertThat(Arrays.stream(SurfaceException.Reason.values()).map(Enum::name)
+                .filter(name -> name.startsWith("ARGUMENT_")).toList())
+            .as("the three reasons of a call's arguments")
+            .containsExactlyInAnyOrder("ARGUMENT_UNKNOWN", "ARGUMENT_MISSING", "ARGUMENT_INVALID");
     }
 
     @Test
     void the_generic_surface_s_reasons_are_marked_as_its_own() {
         for (String code : Contract.genericOnlyReasons()) {
-            assertThat(ReasonCatalogue.byCode().get(code).reach())
+            assertThat(RefusalCatalogue.of(RefusalCode.valueOf(code)).reach())
                 .as("%s is raised on the generic surface only", code)
-                .isEqualTo(ReasonCatalogue.Reach.GENERIC);
+                .isEqualTo(RefusalCatalogue.Reach.GENERIC);
         }
         for (String code : Contract.surfaceReasons()) {
-            assertThat(ReasonCatalogue.byCode().get(code).reach())
+            assertThat(RefusalCatalogue.of(RefusalCode.valueOf(code)).reach())
                 .as("%s is a refusal of the assistant surface", code)
-                .isEqualTo(ReasonCatalogue.Reach.BOTH);
+                .isEqualTo(RefusalCatalogue.Reach.BOTH);
         }
     }
 
@@ -169,7 +170,7 @@ class DeclarationConformanceIT {
             while (m.find()) {
                 expected.add(Contract.toolFor(m.group(1)));
             }
-            assertThat(ReasonCatalogue.byCode().get(row.getKey()).steps().stream()
+            assertThat(RefusalCatalogue.of(RefusalCode.valueOf(row.getKey())).steps().stream()
                     .map(AssistantVerb::call).toList())
                 .as("the calls %s's remedy names, which data.next lists", row.getKey())
                 .containsExactlyElementsOf(expected);

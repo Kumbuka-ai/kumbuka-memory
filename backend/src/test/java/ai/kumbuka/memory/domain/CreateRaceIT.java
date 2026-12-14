@@ -40,7 +40,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Two {@code create} on one key at once: exactly one lays the entry down,
- * and the other is refused {@code ALREADY_EXISTS} in the form a create onto
+ * and the other is refused {@code ADDRESS_OCCUPIED} in the form a create onto
  * an occupied key is refused when the two do not overlap.
  *
  * <p>The race is forced, not hoped for. The first {@code create} runs in a
@@ -82,7 +82,7 @@ class CreateRaceIT {
     }
 
     @Test
-    void the_loser_of_a_create_race_on_rest_is_refused_already_exists() throws Exception {
+    void the_loser_of_a_create_race_on_rest_is_refused_address_occupied() throws Exception {
         Response lost = whileTheFirstHoldsItsInsert(CreateRaceIT::createOverRest);
         Response sequential = createOverRest();
 
@@ -90,22 +90,22 @@ class CreateRaceIT {
         assertThat(lost.statusCode())
             .as("the loser of the race, answered: %s", lost.asString())
             .isEqualTo(sequential.statusCode());
-        assertThat(lost.jsonPath().getString("reason")).isEqualTo("ALREADY_EXISTS");
+        assertThat(lost.jsonPath().getString("reason")).isEqualTo("ADDRESS_OCCUPIED");
         assertThat(lost.jsonPath().<Object>get("data"))
             .as("data as a sequential create onto the occupied key answers it")
             .isEqualTo(sequential.jsonPath().get("data"));
     }
 
     @Test
-    void the_loser_of_a_create_race_on_mcp_is_refused_already_exists() throws Exception {
+    void the_loser_of_a_create_race_on_mcp_is_refused_address_occupied() throws Exception {
         Mcp.Result lost = whileTheFirstHoldsItsInsert(CreateRaceIT::createOverMcp);
         Mcp.Result sequential = createOverMcp();
 
-        assertThat(sequential.reason()).as(sequential.toString()).isEqualTo("ALREADY_EXISTS");
+        assertThat(sequential.reason()).as(sequential.toString()).isEqualTo("ADDRESS_OCCUPIED");
         assertThat(lost.isError()).isTrue();
         assertThat(lost.reason())
             .as("the loser of the race, answered: %s", lost.structured())
-            .isEqualTo("ALREADY_EXISTS");
+            .isEqualTo("ADDRESS_OCCUPIED");
         assertThat(lost.map("data"))
             .as("data as a sequential create onto the occupied key answers it")
             .isEqualTo(sequential.map("data"));

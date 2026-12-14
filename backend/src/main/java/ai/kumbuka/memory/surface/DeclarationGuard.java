@@ -18,11 +18,12 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Refuses to start with an assistant surface that could not be served as
- * declared (C5.6) — above all with a reason the service can raise and the
- * catalogue does not word (DEC-0043).
+ * declared (C5.6). The refusal catalogue itself is held complete by
+ * {@link RefusalCatalogueGuard} (C8.5).
  *
  * <p>At start and not at the first refusal: a missing pattern found by a
  * caller is found in production, by somebody who then gets an improvised
@@ -34,21 +35,20 @@ import java.util.Set;
  * The checks run over the declaration as it is served, built once from the
  * bundles, and not over the enum it is built from: what a reader receives is
  * what is checked. Every check takes plain values, so that each can be
- * observed refusing without a running service ({@code SurfaceDeclarationGuardTest}).
+ * observed refusing without a running service ({@code DeclarationGuardTest}).
  */
 @ApplicationScoped
 public class DeclarationGuard {
 
     void onStart(@Observes StartupEvent event) {
-        Map<String, ReasonCatalogue.Reason> catalogue = catalogue();
-        refusingWith(PlatformLog.StartProblem.REASON_CATALOGUE_INCOMPLETE,
-            () -> ReasonCatalogue.requireComplete(catalogue));
+        Set<String> catalogue = RefusalCatalogue.byCode().keySet().stream()
+            .map(RefusalCode::name).collect(Collectors.toSet());
         refusingWith(PlatformLog.StartProblem.SCHEMA_KEYWORD_UNKNOWN,
             () -> requireKnownKeywords(argumentsByCall()));
         refusingWith(PlatformLog.StartProblem.DECLARATION_NOT_SERVABLE,
-            () -> requireServable(SurfaceDeclaration.asMap(), catalogue.keySet()));
-        PlatformLog.surfaceDeclared(PlatformLog.Count.of(SurfaceDeclaration.calls()),
-            PlatformLog.Count.of(catalogue.keySet()));
+            () -> requireServable(SurfaceDeclaration.asMap(), catalogue));
+        PlatformLog.surfaceDeclared(Count.of(SurfaceDeclaration.calls()),
+            Count.of(catalogue));
     }
 
     /**
@@ -65,17 +65,6 @@ public class DeclarationGuard {
             PlatformLog.startRefused(problem);
             throw refusal;
         }
-    }
-
-    /**
-     * The catalogue the start is checked against.
-     *
-     * <p>An instance method only so that a start can be observed refusing an
-     * incomplete catalogue ({@code CatalogueStartIT}); the service checks the
-     * one it carries.
-     */
-    protected Map<String, ReasonCatalogue.Reason> catalogue() {
-        return ReasonCatalogue.byCode();
     }
 
     /**
@@ -124,7 +113,7 @@ public class DeclarationGuard {
      * refusal a call names that the catalogue does not declare.
      *
      * @param declaration the declaration as served
-     * @param catalogue   the codes the reason catalogue declares
+     * @param catalogue   the codes the refusal catalogue declares
      * @throws IllegalStateException naming the call and what is wrong with it
      */
     public static void requireServable(Map<String, Object> declaration, Set<String> catalogue) {

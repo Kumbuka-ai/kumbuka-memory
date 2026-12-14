@@ -18,7 +18,7 @@ import ai.kumbuka.memory.domain.Memory;
 import ai.kumbuka.memory.domain.MemoryException;
 import ai.kumbuka.memory.domain.MemoryService;
 import ai.kumbuka.memory.domain.NextStep;
-import ai.kumbuka.memory.domain.Page;
+import ai.kumbuka.memory.domain.EntryListing;
 import ai.kumbuka.memory.domain.PageRequest;
 import ai.kumbuka.memory.domain.Patch;
 import ai.kumbuka.memory.tenancy.TenantBound;
@@ -157,7 +157,7 @@ public class VerbSurface {
      *                 entry types once the scope is resolved (C1.3)
      */
     @Transactional
-    public Page query(Actor actor, String scope, @Nullable String selector, Query asked) {
+    public EntryListing query(Actor actor, String scope, @Nullable String selector, Query asked) {
         AddressParser.refuseReservedScope(scope);
         if (selector != null) {
             // Checked even though nothing is addressed by it: a caller that

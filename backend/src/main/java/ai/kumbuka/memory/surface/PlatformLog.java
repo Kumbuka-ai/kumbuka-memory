@@ -11,7 +11,6 @@ import ai.kumbuka.memory.domain.Memory;
 import ai.kumbuka.memory.domain.MemoryException;
 import org.jboss.logging.Logger;
 
-import java.util.Collection;
 
 /**
  * Every log line of the packages that serve a caller, and the only logger
@@ -28,15 +27,16 @@ import java.util.Collection;
  * <p>The request id travels through the MDC into the format, and the service
  * through the logger's category; neither is a parameter.
  *
- * <p>{@code LogFacadeAccessTest} holds that no other class of the service
- * holds or calls a logger, {@code LogFacadeTypeTest} that every parameter is
- * one of the platform's types and that none of them can be built from a text.
+ * <p>{@code LogFacadeAccessProbe} of the conformance kit holds that no other
+ * class of the service holds or calls a logger, {@code LogFacadeTypeProbe}
+ * that every parameter is one of the platform's types and that none of them
+ * can be built from a text.
  */
 public final class PlatformLog {
 
     /*
      * Each message is a literal inside its logger call: constant, written
-     * once, and where MessageBundleTest reads a sentence as a note for the
+     * once, and where MessageBundleProbe reads a sentence as a note for the
      * log rather than a text for a caller.
      */
     private static final Logger LOG = Logger.getLogger(PlatformLog.class);
@@ -168,8 +168,8 @@ public final class PlatformLog {
     }
 
     /**
-     * The reason code of a refusal, out of one of the service's closed sets:
-     * the domain's, a call's arguments', or the transport's.
+     * The reason code of a refusal, out of one of the service's two closed
+     * sets: the domain's, or that of grammar and transport.
      */
     public static final class RefusalCode {
 
@@ -183,10 +183,6 @@ public final class PlatformLog {
             return new RefusalCode(reason);
         }
 
-        public static RefusalCode of(CallException.Reason reason) {
-            return new RefusalCode(reason);
-        }
-
         public static RefusalCode of(SurfaceException.Reason reason) {
             return new RefusalCode(reason);
         }
@@ -197,32 +193,13 @@ public final class PlatformLog {
         }
     }
 
-    /** How many members a collection the service holds has. */
-    public static final class Count {
-
-        private final int size;
-
-        private Count(int size) {
-            this.size = size;
-        }
-
-        public static Count of(Collection<?> members) {
-            return new Count(members.size());
-        }
-
-        @Override
-        public String toString() {
-            return Integer.toString(size);
-        }
-    }
-
     /**
      * What a start was refused for, without a value: the configuration value
      * that was wrong stays in the exception, out of the line.
      */
     public enum StartProblem {
 
-        /** A reason the service can raise has no entry in the catalogue. */
+        /** A code of RefusalCode has no entry in the refusal catalogue, or one that does not build. */
         REASON_CATALOGUE_INCOMPLETE,
 
         /** An argument publishes a schema keyword the tool schema does not carry. */

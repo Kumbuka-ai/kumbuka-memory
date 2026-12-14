@@ -12,7 +12,7 @@ import ai.kumbuka.memory.surface.Argument;
 import ai.kumbuka.memory.surface.ArgumentName;
 import ai.kumbuka.memory.surface.ArgumentPath;
 import ai.kumbuka.memory.surface.AssistantVerb;
-import ai.kumbuka.memory.surface.CallException;
+import ai.kumbuka.memory.surface.SurfaceException;
 
 import org.jspecify.annotations.Nullable;
 
@@ -62,7 +62,7 @@ final class CallArguments {
             check(argument, top.get(argument.name()));
         }
         if (verb.writesFields() && top.get(AssistantVerb.FIELDS) == null) {
-            throw CallException.missing(AssistantVerb.fieldsName());
+            throw SurfaceException.missing(AssistantVerb.fieldsName());
         }
         for (Argument argument : verb.fieldArguments()) {
             check(argument, fields.get(argument.name()));
@@ -99,7 +99,7 @@ final class CallArguments {
                                          List<ArgumentName> declared) {
         List<String> spelled = declared.stream().map(ArgumentName::value).toList();
         if (!spelled.containsAll(given.keySet())) {
-            throw CallException.unknown(declared);
+            throw SurfaceException.unknown(declared);
         }
     }
 
@@ -110,7 +110,7 @@ final class CallArguments {
             return Map.of();
         }
         if (!(raw instanceof Map)) {
-            throw CallException.invalid(ArgumentPath.of(AssistantVerb.fieldsName()));
+            throw SurfaceException.invalid(ArgumentPath.of(AssistantVerb.fieldsName()));
         }
         return (Map<String, Object>) raw;
     }
@@ -123,7 +123,7 @@ final class CallArguments {
             // NOT_FOUND whatever else it lacks (C1.3).
             if (argument.required()
                     && !AssistantVerb.Names.CONFLICT_TOKEN.equals(argument.name())) {
-                throw CallException.missing(argument.argumentName());
+                throw SurfaceException.missing(argument.argumentName());
             }
             return;
         }
@@ -141,7 +141,7 @@ final class CallArguments {
             if (AssistantVerb.Names.PAGE_SIZE.equals(argument.name())) {
                 throw PageRequest.pageSizeRejected();
             }
-            throw CallException.invalid(ArgumentPath.of(argument.argumentName()));
+            throw SurfaceException.invalid(ArgumentPath.of(argument.argumentName()));
         }
     }
 
@@ -169,7 +169,7 @@ final class CallArguments {
         }
         for (int at = 0; at < list.size(); at++) {
             if (!(list.get(at) instanceof String)) {
-                throw CallException.invalid(ArgumentPath.at(name, at));
+                throw SurfaceException.invalid(ArgumentPath.at(name, at));
             }
         }
     }

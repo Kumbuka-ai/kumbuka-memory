@@ -35,7 +35,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * the whole carries a version. Every expectation comes from
  * {@link DeclarationTranscript} or from the contract copy, neither of which
  * imports anything from the production packages: all three classes are
- * marked {@link CounterProbe}, and {@code CounterProbeIndependenceTest} holds
+ * marked {@link CounterProbe}, and {@code CounterProbeIndependenceProbe} holds
  * every class so marked to that.
  *
  * <p>The red run, observed on 2026-10-15: with the effect class of

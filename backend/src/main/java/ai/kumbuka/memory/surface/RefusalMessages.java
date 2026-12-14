@@ -46,7 +46,7 @@ public interface RefusalMessages {
 
     @Message String selectorMismatched(VerbName call);
 
-    @Message String alreadyExists(VerbName call);
+    @Message String addressOccupied(VerbName call);
 
     @Message String conflictTokenStale(VerbName call);
 

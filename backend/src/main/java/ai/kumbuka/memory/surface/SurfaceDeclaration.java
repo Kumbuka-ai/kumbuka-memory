@@ -341,15 +341,15 @@ public final class SurfaceDeclaration {
      */
     private static List<Map<String, Object>> reasonsAsMaps() {
         List<Map<String, Object>> reasons = new ArrayList<>();
-        for (ReasonCatalogue.Reason reason : ReasonCatalogue.declared()) {
+        for (RefusalCatalogue.Entry reason : RefusalCatalogue.declared()) {
             Map<String, Object> declared = new LinkedHashMap<>();
-            declared.put("reason", reason.code());
+            declared.put("reason", reason.code().name());
             declared.put("message_pattern", reason.messageTemplate());
             List<Map<String, Object>> messages = new ArrayList<>();
             for (String key : concat(reason.key(), reason.further())) {
                 Map<String, Object> message = new LinkedHashMap<>();
                 message.put("key", key);
-                message.put("template", Texts.template(ReasonCatalogue.MESSAGE_BUNDLE, key));
+                message.put("template", Texts.template(RefusalCatalogue.MESSAGE_BUNDLE, key));
                 messages.add(message);
             }
             declared.put("messages", messages);
@@ -397,7 +397,7 @@ public final class SurfaceDeclaration {
         return switch (verb) {
             case CREATE -> new Form(EffectClass.CREATE, null, false,
                 AnswerShape.ENTRY_CREATED, refusals(WRITE, ADDRESSED, List.of(
-                    Reason.SELECTOR_ABSENT, Reason.SELECTOR_MISMATCHED, Reason.ALREADY_EXISTS,
+                    Reason.SELECTOR_ABSENT, Reason.SELECTOR_MISMATCHED, Reason.ADDRESS_OCCUPIED,
                     Reason.IDEMPOTENCY_KEY_REUSED),
                     VALUES, BODY));
             case READ -> new Form(EffectClass.ITEM_READ, null, true,

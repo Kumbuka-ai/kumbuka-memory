@@ -104,7 +104,7 @@ final class DeclarationTranscript {
                 new Arg("reference", "string", false, null, List.of()).field()),
                 "ENTRY_CREATED", ENTRY, with("SCOPE_LOCKED", "SCOPE_READ_ONLY",
                     "ADDRESS_MALFORMED", "KEY_MALFORMED", "SELECTOR_ABSENT",
-                    "SELECTOR_RESERVED", "SELECTOR_MISMATCHED", "ALREADY_EXISTS",
+                    "SELECTOR_RESERVED", "SELECTOR_MISMATCHED", "ADDRESS_OCCUPIED",
                     "IDEMPOTENCY_KEY_REUSED", "TYPE_UNKNOWN", "CONTENT_ABSENT", "CONTENT_OVERSIZE",
                     "REFERENCE_CREDENTIAL_BEARING", "FIELD_IMMUTABLE", "PAYLOAD_MALFORMED")),
             new Verb("memory_read", "read", "ITEM_READ", null, true, List.of(address),

@@ -1,0 +1,187 @@
+# Copyright (c) 2026 JBAConsult - Architekturberatung Johannes Bayer-Albert
+# SPDX-License-Identifier: AGPL-3.0-only
+# This file is part of Kumbuka and is licensed under the GNU Affero
+# General Public License v3.0 only. See the LICENSE file in the
+# repository root for the full licence text.
+
+# The guard profile of the memory service: what the probes of the conformance
+# kit kumbuka-guards need to know about it, and every departure it declares,
+# each with its reason (the kit's README, "How a service uses it"; the settings
+# and departures each probe reads are in the kit's CATALOGUE.md).
+profile: service
+service: memory
+basePackage: ai.kumbuka.memory
+exceptions:
+  # --- The departures the copies of the canonical sources bring with them,
+  # --- declared alike by every service that carries them (CATALOGUE.md, "The
+  # --- drift probe", and the kit's module adoption).
+  - guard: RawSqlArchitectureProbe
+    target: ai.kumbuka.memory.tenancy.TenantDatabaseBinding native 1
+    reason: The transaction-local binding is set_config, a function call JPQL has no form for (C17.1, C19.4).
+  - guard: RawSqlArchitectureProbe
+    target: ai.kumbuka.memory.tenancy.TenantMigrationCallback native 1
+    reason: The binding before a migration is set_config on Flyway's connection, outside any entity manager.
+  - guard: RefusalCatchProbe
+    target: ai.kumbuka.memory.tenancy.TenantRequestFilter
+    reason: AutoCloseable.close declares Exception, and a binding whose handle could not be stored must not outlive the request filter; both catches empty the thread and rethrow, so a failed unbind becomes a failure of the request and nothing is swallowed.
+  - guard: PersistenceBoundaryProbe
+    target: ai.kumbuka.memory.tenancy.StringUuidConverter
+    reason: The tenant converter is a class of the tenancy template (C19.1), which C17.1 does not name; reported as a gap of the contract.
+
+  # --- Native SQL in the repository, each class with its count (C17.2).
+  - guard: RawSqlArchitectureProbe
+    target: ai.kumbuka.memory.repository.ScopeAccessRepository native 7
+    reason: platform.scope_access is a view the platform publishes, on which the service holds SELECT alone; an entity for it would read as a table the service maps and could write, and the two session settings it filters on are set_config and current_setting, which JPQL has no form for.
+  - guard: RawSqlArchitectureProbe
+    target: ai.kumbuka.memory.repository.TagAccessRepository native 3
+    reason: platform.tag_access is a view the platform publishes, on which the service holds SELECT alone; an entity for it would read as a table the service maps and could write.
+  - guard: RawSqlArchitectureProbe
+    target: ai.kumbuka.memory.repository.DigestPreferenceRepository native 1
+    reason: The selection is a PostgreSQL text[], which JPQL has no expression for and JPA no portable mapping; the runtime role holds SELECT alone on the table, and an entity would read as one the service could write.
+  - guard: RawSqlArchitectureProbe
+    target: ai.kumbuka.memory.repository.IdempotencyRepository native 1
+    reason: The lock of one caller's key is pg_advisory_xact_lock, a function of PostgreSQL that JPQL has no form for; it serialises two first uses of one key, which no row exists yet to lock.
+
+  # --- Time (C20.1).
+  - guard: ClockUsageProbe
+    target: memory.updated_at default
+    reason: The default of V1 stamps no token the service hands out; Memory sets updated_at from the injected clock on every insert and every change and writes it with each row, so the default is never read. Dropping it is a change of an existing column (ALTER COLUMN ... DROP DEFAULT), which the additive migration line of this service does not admit in this change; it is reported for a decision.
+
+  # --- The permission check (ADR-0053).
+  - guard: PermissionConformanceProbe
+    target: MemoryService.readByLogicalId scope
+    reason: The technical address names no scope, so the method checks memory.entry.read on the tenant and reads the entry through MemoryService.read, which checks the same permission against the scope the entry stands in; the scope is checked, once the row names it.
+
+  # --- The rows of the shared code table whose condition the memory service
+  # --- does not have (CATALOGUE.md, "The shared code table").
+  - guard: SharedCodeTableProbe
+    target: PREDICATE_UNKNOWN not carried
+    reason: No scope declares fields of an entry to filter on; type, text and tag are arguments of the query, and a filter outside them is an unknown argument (ARGUMENT_UNKNOWN).
+  - guard: SharedCodeTableProbe
+    target: SELECTOR_UNDECLARED not carried
+    reason: No scope declares the selectors of memory; a selector is the first segment of the key the writer chooses, and only its form is checked (KEY_MALFORMED, SELECTOR_ABSENT, SELECTOR_RESERVED).
+  - guard: SharedCodeTableProbe
+    target: SELECTOR_WITHDRAWN not carried
+    reason: No scope declares a selector of memory, so none is withdrawn.
+  - guard: SharedCodeTableProbe
+    target: CLAIM_HELD not carried
+    reason: No call of memory holds an entry.
+  - guard: SharedCodeTableProbe
+    target: CLAIM_ABSENT not carried
+    reason: No call of memory needs a hold.
+  - guard: SharedCodeTableProbe
+    target: RECEIPT_WRONG not carried
+    reason: No call of memory takes a receipt.
+  - guard: SharedCodeTableProbe
+    target: DRAW_EMPTY not carried
+    reason: No call of memory draws.
+  - guard: SharedCodeTableProbe
+    target: TRANSITION_REFUSED not carried
+    reason: An entry has no lifecycle that refuses a call by its state; a withdrawn entry is no longer in force and answers NOT_FOUND.
+  - guard: SharedCodeTableProbe
+    target: PROCESS_RULE_VIOLATED not carried
+    reason: Memory carries no process rule.
+  - guard: SharedCodeTableProbe
+    target: ACTOR_DELEGATED not carried
+    reason: No call of memory is reserved for a person acting directly.
+
+  # --- The service's guards a black-box probe of the kit replaces. They run
+  # --- against a database or a realm and stay until the second part of the
+  # --- adoption runs the kit's black-box probes in their place.
+  - guard: CopiedProbeProbe
+    target: ai.kumbuka.memory.boundary.HealthEndpointIT
+    reason: Replaced by the kit's black-box probe in the second part of the adoption.
+  - guard: CopiedProbeProbe
+    target: ai.kumbuka.memory.boundary.MissingGrantProbeIT
+    reason: Replaced by the kit's black-box probe in the second part of the adoption.
+  - guard: CopiedProbeProbe
+    target: ai.kumbuka.memory.boundary.ServiceRoleAttributeGuardIT
+    reason: Replaced by the kit's black-box probe in the second part of the adoption.
+  - guard: CopiedProbeProbe
+    target: ai.kumbuka.memory.boundary.ServiceRoleConformanceIT
+    reason: Replaced by the kit's black-box probe in the second part of the adoption.
+  - guard: CopiedProbeProbe
+    target: ai.kumbuka.memory.boundary.ServiceRolePrivilegeIT
+    reason: Replaced by the kit's black-box probes in the second part of the adoption.
+  - guard: CopiedProbeProbe
+    target: ai.kumbuka.memory.contract.CheckOrderConformanceIT
+    reason: Replaced by the kit's black-box probes in the second part of the adoption.
+  - guard: CopiedProbeProbe
+    target: ai.kumbuka.memory.contract.DeclarationEndpointIT
+    reason: Replaced by the kit's black-box probe in the second part of the adoption.
+  - guard: CopiedProbeProbe
+    target: ai.kumbuka.memory.contract.IdempotencyIT
+    reason: Replaced by the kit's black-box probe in the second part of the adoption.
+  - guard: CopiedProbeProbe
+    target: ai.kumbuka.memory.contract.McpProtocolIT
+    reason: Replaced by the kit's black-box probe in the second part of the adoption.
+  - guard: CopiedProbeProbe
+    target: ai.kumbuka.memory.contract.NotFoundIdentityIT
+    reason: Replaced by the kit's black-box probe in the second part of the adoption.
+  - guard: CopiedProbeProbe
+    target: ai.kumbuka.memory.contract.NullIsAbsentIT
+    reason: Replaced by the kit's black-box probe in the second part of the adoption.
+  - guard: CopiedProbeProbe
+    target: ai.kumbuka.memory.contract.RequestIdIT
+    reason: Replaced by the kit's black-box probe in the second part of the adoption.
+  - guard: CopiedProbeProbe
+    target: ai.kumbuka.memory.contract.SerialisationIT
+    reason: Replaced by the kit's black-box probe in the second part of the adoption.
+  - guard: CopiedProbeProbe
+    target: ai.kumbuka.memory.contract.UnexpectedFailureIT
+    reason: Replaced by the kit's black-box probe in the second part of the adoption.
+  - guard: CopiedProbeProbe
+    target: ai.kumbuka.memory.domain.ConflictTokenIT
+    reason: Replaced by the kit's black-box probe in the second part of the adoption.
+  - guard: CopiedProbeProbe
+    target: ai.kumbuka.memory.realm.DeclarationAccessIT
+    reason: Replaced by the kit's black-box probe in the second part of the adoption.
+  - guard: CopiedProbeProbe
+    target: ai.kumbuka.memory.surface.ForeignTenantCursorIT
+    reason: Replaced by the kit's black-box probe in the second part of the adoption.
+  - guard: CopiedProbeProbe
+    target: ai.kumbuka.memory.surface.IsolationIT
+    reason: Replaced by the kit's black-box probe in the second part of the adoption.
+  - guard: CopiedProbeProbe
+    target: ai.kumbuka.memory.surface.SurfaceHeaderIT
+    reason: Replaced by the kit's black-box probes in the second part of the adoption.
+  - guard: CopiedProbeProbe
+    target: ai.kumbuka.memory.tenancy.ColdStartIT
+    reason: Replaced by the kit's black-box probes in the second part of the adoption.
+  - guard: CopiedProbeProbe
+    target: ai.kumbuka.memory.tenancy.FailClosedProbeIT
+    reason: Replaced by the kit's black-box probe in the second part of the adoption.
+  - guard: CopiedProbeProbe
+    target: ai.kumbuka.memory.tenancy.MigrationCallbackWitnessIT
+    reason: Replaced by the kit's black-box probe in the second part of the adoption.
+  - guard: CopiedProbeProbe
+    target: ai.kumbuka.memory.tenancy.RowLevelSecurityProbeIT
+    reason: Replaced by the kit's black-box probe in the second part of the adoption.
+settings:
+  # The token every write checks is the entry's updated_at (C10.1).
+  ClockUsageProbe:
+    tokenColumns: memory.updated_at
+  # Measured: the lint reads 101 instructing texts under messages/; the floor
+  # stands just below that count (C12.5).
+  PositivePhrasingLintProbe:
+    floor: 100
+  # Memory keeps no scope vocabulary: its tags are the platform's vocabulary,
+  # read through platform.tag_access, and it carries no AdministrationSurface
+  # (C1.6). The conditional probe does not run.
+  VerbSurfaceConformanceProbe:
+    administrationSurface: false
+  RefusalCoverageProbe:
+    marked: contract/RefusalValueConformanceIT.java
+    marker: MARK
+    raised: '\bnew (?:Rest)?Case\(\s*"([A-Z_]+)"'
+    elsewhere: IDEMPOTENCY_KEY_REUSED=contract/IdempotencyIT.java, UNEXPECTED_FAILURE=contract/UnexpectedFailureIT.java, ACTOR_UNKNOWN=surface/CallerActorTest.java, SESSION_NOT_BOUND=platform/ScopeDirectoryIT.java
+  # The gates are the two domain services every verb passes through; the
+  # catalogue and the roles are the rows of the platform's permission
+  # catalogue that carry a permission of memory. The community edition maps
+  # roles to permissions in platform.SystemRoles.
+  PermissionConformanceProbe:
+    gates: domain.MemoryService, domain.DigestService
+    catalogue: MemoryService.create=memory.entry.create, MemoryService.read=memory.entry.read, MemoryService.readByLogicalId=memory.entry.read, MemoryService.update=memory.entry.update, MemoryService.withdraw=memory.entry.withdraw, MemoryService.tagAttach=memory.entry.tag, MemoryService.tagDetach=memory.entry.tag, MemoryService.query=memory.entry.read, DigestService.digest=memory.entry.read
+    roleSource: platform.SystemRoles
+    roles: owner=memory.entry.read memory.entry.create memory.entry.update memory.entry.withdraw memory.entry.tag; memory-reader=memory.entry.read; memory-author=memory.entry.create memory.entry.update memory.entry.tag; memory-curator=memory.entry.withdraw
+    rolesWithoutPermission: administration, dispatch-reader, worklist-reader, member

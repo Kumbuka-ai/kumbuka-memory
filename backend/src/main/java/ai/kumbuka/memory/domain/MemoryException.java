@@ -43,17 +43,14 @@ public class MemoryException extends RuntimeException {
      * behind it, the second is a scope this caller may not enter. On the wire
      * they are one code with one message and no {@code data}, because a caller
      * able to tell them apart could map what it may not see. The collapse
-     * happens once, at the envelope, and never here.
+     * happens once, where the reason becomes its code on the wire
+     * ({@code surface.RefusalCode}), and never here.
      *
-     * <h2>Why ALREADY_EXISTS is spelled without a subject</h2>
+     * <h2>Every code names its subject first</h2>
      *
-     * Every other constant here reads {@code <SUBJECT>_<STATE>}, which is the
-     * form {@code spec/code-conventions/service-construction.md} binds. This
-     * one does not, and it is not an oversight: it is the platform-wide code
-     * the operator decided for a write onto an occupied address (D-CORE-21
-     * stage 2), and a code that means the same condition on every service is
-     * worth more to a caller than a name that satisfies a local form rule. The
-     * collision between the two rules is reported rather than resolved here.
+     * {@code <SUBJECT>_<STATE>} (C8.6). An entry onto an occupied address is
+     * {@link #ADDRESS_OCCUPIED}, the code the shared table of C8.7 gives the
+     * condition in every service.
      */
     public enum Reason {
 
@@ -89,7 +86,7 @@ public class MemoryException extends RuntimeException {
         // --- writing ---------------------------------------------------------
 
         /** An entry already stands at this address. */
-        ALREADY_EXISTS,
+        ADDRESS_OCCUPIED,
         /** The write carried no conflict token. */
         CONFLICT_TOKEN_MISSING,
         /** The conflict token is not the one the object carries now. */

@@ -7,7 +7,9 @@
  */
 package ai.kumbuka.memory.platform;
 
+import ai.kumbuka.memory.domain.Access;
 import ai.kumbuka.memory.domain.MemoryException;
+import ai.kumbuka.memory.domain.ScopeAccess;
 import ai.kumbuka.memory.tenancy.SubstrateDatabaseResource;
 import ai.kumbuka.memory.tenancy.TenantContext;
 import io.quarkus.test.common.QuarkusTestResource;
@@ -165,7 +167,7 @@ class ScopeDirectoryIT {
 
         assertThat(directory.resolve(SubstrateDatabaseResource.PROBE_SUBJECT,
                 SubstrateDatabaseResource.GLOBAL_SCOPE_SLUG, Access.READ).kind())
-            .isEqualTo(ScopeDirectory.KIND_GLOBAL);
+            .isEqualTo(ScopeAccess.KIND_GLOBAL);
     }
 
     @Test
@@ -230,7 +232,7 @@ class ScopeDirectoryIT {
     @Test
     void the_visible_scopes_are_the_subject_s_and_none_for_a_stranger() {
         assertThat(directory.visibleScopes(SubstrateDatabaseResource.PROBE_SUBJECT).stream()
-                .map(ScopeDirectory.ScopeAccess::slug).toList())
+                .map(ScopeAccess::slug).toList())
             .as("the four scopes the substrate stages for the tenant under test, and not "
                 + "the other tenant's")
             .containsExactlyInAnyOrder(SubstrateDatabaseResource.PROBE_SCOPE_SLUG,

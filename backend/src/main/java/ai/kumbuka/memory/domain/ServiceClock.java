@@ -19,7 +19,7 @@ import java.time.Clock;
  * <p>Every part that reads the time injects {@link Clock} and reads it, so
  * that a test can hand the service a fixed time and every part of one call
  * reads the same one. This is the only class that builds the system clock;
- * {@code ClockUsageTest} refuses any other.
+ * {@code ClockUsageProbe} of the conformance kit refuses any other.
  */
 @ApplicationScoped
 public class ServiceClock {

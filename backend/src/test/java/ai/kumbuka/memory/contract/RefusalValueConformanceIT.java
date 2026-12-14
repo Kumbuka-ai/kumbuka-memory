@@ -149,7 +149,7 @@ class RefusalValueConformanceIT {
                 "convention", "x"), MARK, "system."),
             new Case("SELECTOR_MISMATCHED", () -> create("decision", MARK + ".tabs",
                 "convention", "x"), MARK),
-            new Case("ALREADY_EXISTS", () -> create("convention", KEY, "convention", MARK),
+            new Case("ADDRESS_OCCUPIED", () -> create("convention", KEY, "convention", MARK),
                 MARK, ADDRESS, KEY),
             new Case("CONFLICT_TOKEN_STALE", () -> Mcp.call(UPDATE, args("address", ADDRESS,
                 "conflict_token", MARK + "-token", "fields", Map.of("content", "x"))),
@@ -360,7 +360,7 @@ class RefusalValueConformanceIT {
                 "decision")),
             new RestCase("SELECTOR_RESERVED", () -> rest(SurfaceFixture.API + "/" + SCOPE
                 + "/system", "system." + MARK, "convention")),
-            new RestCase("ALREADY_EXISTS", () -> SurfaceFixture.call()
+            new RestCase("ADDRESS_OCCUPIED", () -> SurfaceFixture.call()
                 .body(SurfaceFixture.fields("key", KEY, "type", "convention", "content", MARK))
                 .post(SurfaceFixture.API + "/" + SCOPE + "/convention"), ADDRESS, KEY),
             new RestCase("TYPE_UNKNOWN", () -> rest(decisions, "decision.tabs", MARK)),
