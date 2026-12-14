@@ -13,7 +13,7 @@ import ai.kumbuka.memory.domain.EntryAddress;
 import ai.kumbuka.memory.domain.IdempotencyKey;
 import ai.kumbuka.memory.domain.MemoryException;
 import ai.kumbuka.memory.domain.MemoryService;
-import ai.kumbuka.memory.domain.Page;
+import ai.kumbuka.memory.domain.EntryListing;
 import ai.kumbuka.memory.surface.AddressParser;
 import ai.kumbuka.memory.surface.ArgumentName;
 import ai.kumbuka.memory.surface.AssistantVerb;
@@ -415,7 +415,7 @@ public class EntryResource {
      */
     private Response query(String scope, @Nullable String selector, UriInfo uri) {
         call.is(AssistantVerb.QUERY);
-        Page page = verbs.query(caller.current(), scope, selector,
+        EntryListing page = verbs.query(caller.current(), scope, selector,
             Payloads.query(parametersOf(uri)));
         return Response.ok(call.assistant()
             ? AssistantPayloads.AssistantPagePayload.of(page)

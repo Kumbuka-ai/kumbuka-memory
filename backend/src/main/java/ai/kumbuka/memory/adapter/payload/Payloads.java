@@ -12,7 +12,7 @@ import ai.kumbuka.memory.domain.EntryView;
 import ai.kumbuka.memory.domain.MemoryException;
 import ai.kumbuka.memory.domain.MemoryService;
 import ai.kumbuka.memory.domain.NextStep;
-import ai.kumbuka.memory.domain.Page;
+import ai.kumbuka.memory.domain.EntryListing;
 import ai.kumbuka.memory.domain.PageCursor;
 import ai.kumbuka.memory.domain.PageRequest;
 import ai.kumbuka.memory.domain.Patch;
@@ -240,10 +240,10 @@ public final class Payloads {
         @JsonProperty("next_cursor") @Nullable String nextCursor,
         @JsonProperty("unaddressable") long unaddressable) {
 
-        public static PagePayload of(Page page) {
+        public static PagePayload of(EntryListing listing) {
             return new PagePayload(
-                page.objects().stream().map(ListedEntryPayload::of).toList(),
-                page.nextCursor(), page.unaddressable());
+                listing.page().objects().stream().map(ListedEntryPayload::of).toList(),
+                listing.page().nextCursor().orElse(null), listing.unaddressable());
         }
     }
 

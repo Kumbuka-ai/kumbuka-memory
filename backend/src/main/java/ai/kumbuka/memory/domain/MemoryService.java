@@ -485,7 +485,7 @@ public class MemoryService {
     @Transactional
     @PermissionsAllowed(value = MemoryPermission.READ, permission = ScopePermission.class,
         params = MemoryPermission.SCOPE_ARGUMENT)
-    public Page query(Actor actor, String scope, @Nullable String selector,
+    public EntryListing query(Actor actor, String scope, @Nullable String selector,
                       Narrowing narrowing, PageRequest request) {
         ScopeDirectory.ScopeAccess resolved = scopes.resolve(actor.subject(), scope, Access.READ);
         // The type is the service's vocabulary, so it is checked once the
@@ -512,7 +512,7 @@ public class MemoryService {
         }
 
         if (token != null && named.isEmpty()) {
-            return new Page(List.of(), null,
+            return new EntryListing(new Page<>(List.of(), Optional.empty()),
                 entries.unaddressableIn(resolved.scopeId(), actor.subject()));
         }
 
@@ -527,12 +527,12 @@ public class MemoryService {
                 tagsOf.getOrDefault(entry.logicalId, List.of())))
             .toList();
 
-        @Nullable String next = null;
+        Optional<String> next = Optional.empty();
         if (page.more() && !page.entries().isEmpty()) {
             Memory last = page.entries().get(page.entries().size() - 1);
-            next = new PageCursor(binding, last.key, last.createdAt).encode();
+            next = Optional.of(new PageCursor(binding, last.key, last.createdAt).encode());
         }
-        return new Page(views, next, page.unaddressable());
+        return new EntryListing(new Page<>(views, next), page.unaddressable());
     }
 
     // ======================================================================

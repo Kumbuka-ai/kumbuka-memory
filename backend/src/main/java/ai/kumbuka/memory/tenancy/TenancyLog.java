@@ -37,7 +37,7 @@ public final class TenancyLog {
      */
     static final String BINDING_APPLIED = TenantMigrationCallback.FIRED_MARKER
         + ": app.tenant_id=%s before a migration";
-    static final String TENANT_REBOUND ="tenant rebinding inside one transaction: %s -> %s";
+    static final String TENANT_REBOUND = "tenant rebinding inside one transaction: %s -> %s";
     static final String START_REFUSED = "start refused: %s";
 
     private TenancyLog() {

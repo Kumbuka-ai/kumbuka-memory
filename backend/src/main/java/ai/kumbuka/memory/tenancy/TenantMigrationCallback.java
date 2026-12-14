@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 JBAConsult - Architekturberatung Johannes Bayer-Albert
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * This file is part of Kumbuka and is licensed under the GNU Affero
+ * General Public License v3.0 only. See the LICENSE file in the
+ * repository root for the full licence text.
+ */
 package ai.kumbuka.memory.tenancy;
 
 import org.eclipse.microprofile.config.ConfigProvider;
@@ -53,8 +60,7 @@ public class TenantMigrationCallback extends BaseCallback {
 
     /**
      * The prefix of the line this callback leaves behind, through
-     * {@link TenancyLog}. Named as a constant
-     * because it is a contract with two readers outside this class — the probe
+     * {@link TenancyLog}. Named as a constant because it is a contract with two readers outside this class — the probe
      * that asserts the line is emitted, and whoever reads a deployment's logs
      * to answer "did the binding hold on that run".
      */
@@ -68,10 +74,11 @@ public class TenantMigrationCallback extends BaseCallback {
     @Override
     public void handle(Event event, Context context) {
         // Through the guard rather than through the config directly. The
-        // migration run is the earlier and more damaging of the two entries —
-        // V4 seeds a row for the configured tenant — so this is where a
-        // missing or empty value has to be refused, and refusing it in one
-        // place is what keeps the two entries agreeing about what counts as
+        // migration run is the earlier and more damaging of the entries — a
+        // migration may seed or backfill rows for the configured tenant, and
+        // Flyway may run before the startup observer — so this is where a
+        // missing or empty value has to be refused first, and refusing it in
+        // one place is what keeps the entries agreeing about what counts as
         // set.
         UUID tenant = TenancyConfigurationGuard.requireConfigured(ConfigProvider.getConfig());
         String tenantId = tenant.toString();
@@ -96,7 +103,7 @@ public class TenantMigrationCallback extends BaseCallback {
         // answer is "the configuration names it, so presumably it did" — an
         // answer inferred from code rather than observed on the run, and
         // exactly the reasoning that let an unregistered callback in a sibling
-        // service go unnoticed for two sprints.
+        // service go unnoticed for weeks.
         //
         // One line per migration, and migrations run once. The cost is a
         // handful of lines on a cold start; what it buys is that a deployment

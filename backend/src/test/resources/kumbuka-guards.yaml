@@ -1,0 +1,29 @@
+# Copyright (c) 2026 JBAConsult - Architekturberatung Johannes Bayer-Albert
+# SPDX-License-Identifier: AGPL-3.0-only
+# This file is part of Kumbuka and is licensed under the GNU Affero
+# General Public License v3.0 only. See the LICENSE file in the
+# repository root for the full licence text.
+
+# The guard profile of the memory service: what the probes of the conformance
+# kit kumbuka-guards need to know about it, and every departure it declares,
+# each with its reason (the kit's README, "How a service uses it").
+profile: service
+service: memory
+basePackage: ai.kumbuka.memory
+exceptions: []
+settings:
+  ClockUsageProbe:
+    tokenColumns: memory.updated_at
+  PositivePhrasingLintProbe:
+    floor: 60
+  RefusalCoverageProbe:
+    marked: contract/RefusalValueConformanceIT.java
+    marker: MARK
+    raised: '\bnew (?:Rest)?Case\(\s*"([A-Z_]+)"'
+    elsewhere: IDEMPOTENCY_KEY_REUSED=contract/IdempotencyIT.java, UNEXPECTED_FAILURE=contract/UnexpectedFailureIT.java, ACTOR_UNKNOWN=surface/CallerActorTest.java, SESSION_NOT_BOUND=platform/ScopeDirectoryIT.java
+  PermissionConformanceProbe:
+    gates: domain.MemoryService, domain.DigestService
+    catalogue: MemoryService.create=memory.entry.create, MemoryService.read=memory.entry.read, MemoryService.readByLogicalId=memory.entry.read, MemoryService.update=memory.entry.update, MemoryService.withdraw=memory.entry.withdraw, MemoryService.tagAttach=memory.entry.tag, MemoryService.tagDetach=memory.entry.tag, MemoryService.query=memory.entry.read, DigestService.digest=memory.entry.read
+    roleSource: platform.SystemRoles
+    roles: owner=memory.entry.read memory.entry.create memory.entry.update memory.entry.withdraw memory.entry.tag; memory-reader=memory.entry.read; memory-author=memory.entry.create memory.entry.update memory.entry.tag; memory-curator=memory.entry.withdraw
+    rolesWithoutPermission: administration, dispatch-reader, worklist-reader, member

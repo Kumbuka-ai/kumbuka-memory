@@ -9,7 +9,7 @@ package ai.kumbuka.memory.tenancy;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import org.eclipse.microprofile.config.inject.ConfigProperty;
+import org.eclipse.microprofile.config.Config;
 
 import java.util.UUID;
 
@@ -17,29 +17,35 @@ import java.util.UUID;
  * The substrate's tenant resolver: one configured tenant for the whole
  * deployment.
  *
- * <p>This service has no caller surface yet, so there is no request from
- * which a tenant could be derived. What the substrate establishes is the
- * AXIS and its enforcement — the ORM filter, the session setting, the policy
- * — and all three are indifferent to where the value came from. That is why
- * a per-request resolver can be added later without touching any of them,
- * and why adding one now would be building half of a seam whose other half
- * has not been designed.
+ * <p>The service authenticates against the tenant realm, so an authenticated
+ * caller is by construction a caller of this deployment's tenant. Deriving a
+ * per-request tenant from an organisation claim is the multi-tenant edition's
+ * business and is deliberately absent here: the substrate establishes the
+ * axis and its enforcement, not the directory that populates it. Everything
+ * downstream — the ORM filter, the GUC, the policy — is indifferent to which
+ * of the two produced the value, which is why the second can be added later
+ * without touching any of them.
  *
- * <p>A deployment that serves one tenant is also the honest description of
- * what a single configured value can serve. This resolver never returns null:
- * a missing tenant is a configuration error and fails at startup, because a
- * guessed tenant is the one failure mode row-level security cannot catch —
- * the query is then genuinely well-formed for the wrong tenant.
+ * <p>The value is judged by {@link TenancyConfigurationGuard#requireConfigured}
+ * on every call, the method the start-up observer and the migration callback
+ * call, and is not held here. Injected as a {@code UUID}, an empty or
+ * malformed value would fail in the container's own configuration validation,
+ * with a message that names the key and not the variable to set; and a copy
+ * held here would be a second place holding the axis. In a started
+ * application the value has already passed the guard, so the call answers.
  */
 @ApplicationScoped
 public class ConfiguredTenantResolver implements TenantResolver {
 
+    private final Config config;
+
     @Inject
-    @ConfigProperty(name = "memory.tenant-id")
-    UUID tenantId;
+    ConfiguredTenantResolver(Config config) {
+        this.config = config;
+    }
 
     @Override
     public UUID currentTenant() {
-        return tenantId;
+        return TenancyConfigurationGuard.requireConfigured(config);
     }
 }
