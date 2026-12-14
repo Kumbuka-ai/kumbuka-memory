@@ -13,9 +13,11 @@ import org.jspecify.annotations.Nullable;
  * The idempotency key a {@code create} carries, or that it carries none
  * (C10.4).
  *
- * <p>Two cases and no third: a key the caller chose, and no key. A blank key
- * is no key, because a key nobody can tell from the empty one would make
- * every blank-keyed create a repeat of the first.
+ * <p>Two cases and no third: a key the caller chose, and no key. No key is
+ * only the header left out on REST and the argument left out or
+ * {@code null} on MCP. A key sent empty is a key of the wrong form and is
+ * refused ({@link #wellFormed}); a key of spaces is 1 to 255 printable
+ * characters and is a key, held as sent and never trimmed.
  */
 public sealed interface IdempotencyKey {
 
@@ -35,7 +37,7 @@ public sealed interface IdempotencyKey {
 
     /** The key an argument or a header carries, absent or present. */
     static IdempotencyKey of(@Nullable String value) {
-        return value == null || value.isBlank() ? NONE : new Given(value);
+        return value == null ? NONE : new Given(value);
     }
 
     /**

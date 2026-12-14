@@ -334,7 +334,7 @@ public class EntryResource {
         CustomMethod.Split at = verbAt(segment, CustomMethod.Depth.ITEM);
 
         return switch (at.known()) {
-            case WITHDRAW -> withdraw(scope, selector, at, uri, ifMatch);
+            case WITHDRAW -> withdraw(scope, selector, at, uri, ifMatch, body);
             case TAG_ATTACH -> tag(AssistantVerb.TAG_ATTACH, scope, selector, at, uri, body);
             case TAG_DETACH -> tag(AssistantVerb.TAG_DETACH, scope, selector, at, uri, body);
             case DIGEST -> throw new IllegalStateException(
@@ -361,11 +361,19 @@ public class EntryResource {
             : verbs.tagDetach(caller.current(), parts, tag));
     }
 
+    /**
+     * {@code withdraw}: the address in the path, the conflict token in
+     * {@code If-Match}, and a body that declares nothing, read closed so that
+     * a member in it is refused rather than dropped (C7.8). An absent or empty
+     * body is a withdrawal like any other.
+     */
     private Response withdraw(String scope, String selector, CustomMethod.Split at,
-                              UriInfo uri, @Nullable String ifMatch) {
+                              UriInfo uri, @Nullable String ifMatch, @Nullable String body) {
         call.is(AssistantVerb.WITHDRAW);
         call.aimsAt(new EntryAddress(scope, selector, at.address()).canonical());
         refuseQueryParameters(uri);
+        readClosed(body, Payloads.WithdrawRequestPayload.class, AssistantVerb.WITHDRAW,
+            List.of());
         MemoryService.Withdrawn withdrawn = verbs.withdraw(caller.current(),
             new AddressParser.Parts(scope, selector, at.address()),
             unquoted(ifMatch).orElse(null));
@@ -491,8 +499,8 @@ public class EntryResource {
     }
 
     /**
-     * The body of a {@code create}, an {@code update} or a {@code digest},
-     * read closed: a name the call does not declare, at the top level of the
+     * The body of a {@code create}, an {@code update}, a {@code withdraw} or a
+     * {@code digest}, read closed: a name the call does not declare, at the top level of the
      * body or inside {@code fields}, is refused by name as
      * {@code ARGUMENT_UNKNOWN} with what that level accepts, never read and
      * dropped (DEC-0042, C7.8). Decidable from the call alone, so it falls

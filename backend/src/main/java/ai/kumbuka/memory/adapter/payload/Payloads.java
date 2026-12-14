@@ -95,6 +95,15 @@ public final class Payloads {
     }
 
     /**
+     * The body of a {@code withdraw} on REST, which declares no member: the
+     * address is the path and the conflict token the {@code If-Match} header.
+     * Read closed all the same, so that a member sent in it is refused rather
+     * than dropped (C7.8).
+     */
+    public record WithdrawRequestPayload() {
+    }
+
+    /**
      * The body of a {@code digest}.
      *
      * <p>Both members override rather than configure: a digest asked with

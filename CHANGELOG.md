@@ -16,10 +16,14 @@ Each names what changed on the wire or in operation and what to do about it.
 
 - **Every REST call refuses what it does not declare.** A query parameter on
   `create`, `update`, `withdraw`, `tag_attach`, `tag_detach` and `digest`, and
-  a member of the body of `create` and `digest` that the call does not declare
-  (at the top level, or inside `fields` of `create`), answer `ARGUMENT_UNKNOWN`
-  400 with `data.accepts`, before the scope is looked at; they were read past
-  and dropped. `read` and `update` refused them already.
+  a member of the body of `create`, `withdraw` and `digest` that the call does
+  not declare (at the top level, or inside `fields` of `create`), answer
+  `ARGUMENT_UNKNOWN` 400 with `data.accepts`, before the scope is looked at;
+  they were read past and dropped. The body of `withdraw` declares no member
+  (the address is the path, the conflict token `If-Match`), so any member in
+  it is refused with an empty `data.accepts`, and a body that is no JSON object
+  is refused as on `create`; a withdrawal without a body or with `{}` is
+  unchanged. `read` and `update` refused them already.
 - **`next` on REST names the REST verb alone.** Without
   `Kumbuka-Surface: assistant`, `next[].call` of an answer about an entry and
   of a withdrawal is `read`, `update`, `withdraw` or `create`, the call's name
@@ -30,6 +34,11 @@ Each names what changed on the wire or in operation and what to do about it.
   refused.** `create` with such a key in `Idempotency-Key`, and `memory_create`
   with such an `idempotency_key`, answer `ARGUMENT_INVALID` 400 naming
   `idempotency_key`, before the scope is looked at; such a key was accepted.
+  A key sent empty (an `Idempotency-Key` header with no value, or
+  `idempotency_key: ""`) is such a key and is refused, where it was taken as no
+  key. No key is only the header left out, or the argument left out or `null`.
+  A key of spaces is a key: held as sent, not trimmed, where it was taken as no
+  key.
 - **An unreadable cursor is refused before the scope.** `query` and
   `memory_query` with an `after` that is no cursor answer `CURSOR_MALFORMED`
   400 on a scope the caller cannot see as on one it can, where they answered

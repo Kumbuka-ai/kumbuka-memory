@@ -100,8 +100,9 @@ class MigrationBindingTraceIT {
     /**
      * A run can be SHOWN to have bound its tenant.
      *
-     * <p>The three cases above establish that the callback works and that the
-     * shipped configuration registers it. None of them lets anyone answer the
+     * <p>That the callback works and that the shipped configuration registers
+     * it is witnessed by the kit's {@code MigrationCallbackWitnessProbe}
+     * against the image. That witness does not let anyone answer the
      * question a deployment actually raises — <em>did it fire on THAT run</em>
      * — because the binding leaves nothing behind: {@code is_local = true}
      * ends it with the migration's transaction, so the database cannot be
@@ -112,7 +113,8 @@ class MigrationBindingTraceIT {
      * code, and an inference from code is exactly what let an unregistered
      * callback in a sibling service go unnoticed for two sprints. So the
      * callback emits one, and this case is what keeps it emitted: delete the
-     * line and this fails while the other three stay green.
+     * line and this fails while the binding that cannot be applied, below,
+     * and the kit's witness stay green.
      */
     @Test
     void a_run_leaves_a_line_that_shows_the_binding_happened() throws SQLException {
