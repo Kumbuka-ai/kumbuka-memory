@@ -598,10 +598,16 @@
                         probe. A summary file of its own, so that the verify of
                         this execution and of the one above each read their
                         own result. Skipped with the integration tests.
+
+                        No phase is named: each goal keeps its own,
+                        integration-test and verify. A phase named on the
+                        execution binds both goals to it, and the verify of a
+                        red probe then stops the build before post-integration-test,
+                        where the declaration probes run and the board entry is
+                        written.
                     -->
                     <execution>
                         <id>kumbuka-guards-probes</id>
-                        <phase>integration-test</phase>
                         <goals>
                             <goal>integration-test</goal>
                             <goal>verify</goal>
