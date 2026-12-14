@@ -14,6 +14,10 @@ Each names what changed on the wire or in operation and what to do about it.
 
 ### On the wire
 
+- **An idempotency key outside 1 to 255 printable ASCII characters is
+  refused.** `create` with such a key in `Idempotency-Key`, and `memory_create`
+  with such an `idempotency_key`, answer `ARGUMENT_INVALID` 400 naming
+  `idempotency_key`, before the scope is looked at; such a key was accepted.
 - **An unreadable cursor is refused before the scope.** `query` and
   `memory_query` with an `after` that is no cursor answer `CURSOR_MALFORMED`
   400 on a scope the caller cannot see as on one it can, where they answered

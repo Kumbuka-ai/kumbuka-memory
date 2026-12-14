@@ -30,8 +30,25 @@ public sealed interface IdempotencyKey {
     /** The one instance of the absent case; it carries nothing to distinguish. */
     IdempotencyKey NONE = new NotGiven();
 
+    /** The longest key a ledger holds (C10.4). */
+    int MAX_LENGTH = 255;
+
     /** The key an argument or a header carries, absent or present. */
     static IdempotencyKey of(@Nullable String value) {
         return value == null || value.isBlank() ? NONE : new Given(value);
+    }
+
+    /**
+     * Whether a key is of the form the contract gives a key: 1 to
+     * {@value #MAX_LENGTH} printable ASCII characters (C10.4). The absent key
+     * has no form to hold.
+     */
+    default boolean wellFormed() {
+        if (!(this instanceof Given given)) {
+            return true;
+        }
+        String value = given.value();
+        return !value.isEmpty() && value.length() <= MAX_LENGTH
+            && value.chars().allMatch(c -> c >= 0x20 && c <= 0x7e);
     }
 }

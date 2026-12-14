@@ -87,6 +87,14 @@ public class VerbSurface {
     @Transactional
     public Answer create(Actor actor, String scope, String selector, NewEntry values,
                          IdempotencyKey key) {
+        // The key's form is argument form, decided before the scope (C1.3):
+        // a key a ledger cannot hold is refused, never shortened (C10.4).
+        if (!key.wellFormed()) {
+            throw SurfaceException.invalid(ArgumentPath.of(AssistantVerb.CREATE
+                .declaredName(AssistantVerb.Names.IDEMPOTENCY_KEY)
+                .orElseThrow(() -> new IllegalStateException(
+                    "create declares no argument " + AssistantVerb.Names.IDEMPOTENCY_KEY))));
+        }
         EntryAddress address = AddressParser.ofKey(scope, values.key());
         AddressParser.requireAgreement(selectorOf(selector), address);
         AddressParser.requireWritableSelector(address);
