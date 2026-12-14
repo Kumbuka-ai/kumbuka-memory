@@ -148,7 +148,9 @@ wrong one as the argument's path, such as `types[1]` (DEC-0043 R19). A refusal o
 does not declare carries `data.accepts` instead, the names the call declares at that level, and
 never the name that arrived (DEC-0043 R19); a refusal of a value outside a fixed set -- a type, an
 order, a direction -- lists the declared values under `data.accepts` beside `data.offenders`. `data.state` and
-`data.next` are present where the refusal concerns an entry this caller may see. A refusal of a
+`data.next` are present where the refusal concerns an entry this caller may see, except on
+`SCOPE_READ_ONLY`, which carries `data.attempted` alone: its row of the shared code table (C8.7)
+names no further member. A refusal of a
 stale conflict token additionally carries the entry as this caller's own read would answer it
 (DEC-0041).
 

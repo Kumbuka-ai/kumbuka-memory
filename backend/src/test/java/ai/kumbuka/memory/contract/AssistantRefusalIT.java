@@ -158,7 +158,11 @@ class AssistantRefusalIT {
             "conflict_token", token(ADDRESS)));
 
         assertRefusal(refusal, "SCOPE_READ_ONLY", WITHDRAW, Map.of("call", WITHDRAW));
-        assertConcernsAVisibleEntry(refusal, List.of(READ, QUERY, DIGEST));
+        assertThat(refusal.structured().get("data"))
+            .as("4.1: the row SCOPE_READ_ONLY of the shared code table (C8.7) names no member "
+                + "of data beside attempted, although the entry is one this caller may see; "
+                + "the message names the reads")
+            .isEqualTo(Map.of("attempted", WITHDRAW));
     }
 
     // ======================================================================

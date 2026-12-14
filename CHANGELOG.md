@@ -12,6 +12,14 @@ Each names what changed on the wire or in operation and what to do about it.
 
 ## Unreleased
 
+### On the wire
+
+- **`SCOPE_READ_ONLY` carries `data.attempted` alone.** On MCP and on REST
+  under `Kumbuka-Surface: assistant`, the refusal of a write to a caller whose
+  permissions are read permissions only no longer carries `data.state` and
+  `data.next`; its row of the shared code table names no further member. The
+  message still names the reads the caller may make.
+
 ### Operation
 
 - **The migration line refuses a migrator exempt from row-level security.**
