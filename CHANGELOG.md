@@ -14,6 +14,12 @@ Each names what changed on the wire or in operation and what to do about it.
 
 ### On the wire
 
+- **`next` on REST names the REST verb alone.** Without
+  `Kumbuka-Surface: assistant`, `next[].call` of an answer about an entry and
+  of a withdrawal is `read`, `update`, `withdraw` or `create`, the call's name
+  on REST (C6.2), where it was the name followed by the address, such as
+  `read memory://<scope>/<selector>/<key>`. The address the call acts on is
+  the one the answer names under `address`.
 - **An idempotency key outside 1 to 255 printable ASCII characters is
   refused.** `create` with such a key in `Idempotency-Key`, and `memory_create`
   with such an `idempotency_key`, answer `ARGUMENT_INVALID` 400 naming

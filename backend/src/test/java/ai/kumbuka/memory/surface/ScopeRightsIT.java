@@ -88,7 +88,7 @@ class ScopeRightsIT {
         assertThat(read.jsonPath().getList("next.call", String.class))
             .as("and the answer offers only what this caller may actually do — a listed "
                 + "call that is then refused is exactly what DEC-0040 forbids")
-            .containsExactly("read memory://" + OPEN + "/decision/storage-engine");
+            .containsExactly("read");
 
         String token = read.jsonPath().getString("conflict_token");
 
@@ -115,7 +115,7 @@ class ScopeRightsIT {
             .as("a lock freezes writing and leaves reading alone")
             .isEqualTo(200);
         assertThat(read.jsonPath().getList("next.call", String.class))
-            .containsExactly("read memory://" + LOCKED + "/decision/storage-engine");
+            .containsExactly("read");
 
         String token = read.jsonPath().getString("conflict_token");
 

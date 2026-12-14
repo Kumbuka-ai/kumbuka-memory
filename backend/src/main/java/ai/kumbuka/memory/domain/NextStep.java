@@ -13,7 +13,10 @@ package ai.kumbuka.memory.domain;
  * <p>Not a value of the object: two callers reading the same entry see
  * different lists, so it travels beside {@code fields} and never inside it.
  *
- * @param call what to send, with the complete address, ready to be handed back
+ * @param call the name of the call on the surface the caller came through: the
+ *             tool name on MCP and under {@code Kumbuka-Surface: assistant},
+ *             the REST verb name on REST (C6.2); the object it acts on is the
+ *             one the answer names
  * @param does one sentence saying what it does
  */
 public record NextStep(String call, String does) {

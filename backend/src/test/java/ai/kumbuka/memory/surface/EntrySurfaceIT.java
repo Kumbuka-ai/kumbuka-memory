@@ -98,9 +98,8 @@ class EntrySurfaceIT {
 
         assertThat(created.jsonPath().getList("next.call", String.class))
             .as("every answer about an object names the calls open to this caller "
-                + "(REQ-0152 via DEC-0040), each with the complete address")
-            .containsExactlyInAnyOrder("read " + ADDRESS, "update " + ADDRESS,
-                "withdraw " + ADDRESS);
+                + "(REQ-0152 via DEC-0040), each by its REST verb name on REST (C6.2)")
+            .containsExactlyInAnyOrder("read", "update", "withdraw");
         assertThat(created.jsonPath().getList("next.does", String.class))
             .allSatisfy(does -> assertThat(does).isNotBlank());
     }

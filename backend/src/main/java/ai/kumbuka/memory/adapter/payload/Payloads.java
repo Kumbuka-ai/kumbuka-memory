@@ -21,6 +21,7 @@ import ai.kumbuka.memory.surface.AssistantVerb;
 import ai.kumbuka.memory.surface.SurfaceException;
 import ai.kumbuka.memory.surface.RefusalCatalogue;
 import ai.kumbuka.memory.surface.RefusalCode;
+import ai.kumbuka.memory.surface.SurfaceDeclaration;
 import ai.kumbuka.memory.surface.SurfaceException;
 import ai.kumbuka.memory.surface.Texts;
 import ai.kumbuka.memory.surface.VerbSurface;
@@ -264,11 +265,10 @@ public final class Payloads {
         public static WithdrawnPayload of(MemoryService.Withdrawn withdrawn) {
             String address = withdrawn.address().canonical();
             List<NextPayload> next = List.of(withdrawn.addressReleased()
-                ? new NextPayload(
-                    "create memory://" + withdrawn.address().scope() + "/"
-                        + withdrawn.address().selector(),
+                ? new NextPayload(SurfaceDeclaration.restName(AssistantVerb.CREATE),
                     Texts.next().genericAfterRelease())
-                : new NextPayload("read " + address, Texts.next().genericAfterRetirement()));
+                : new NextPayload(SurfaceDeclaration.restName(AssistantVerb.READ),
+                    Texts.next().genericAfterRetirement()));
 
             return new WithdrawnPayload(address,
                 withdrawn.outcome().name().toLowerCase(Locale.ROOT),

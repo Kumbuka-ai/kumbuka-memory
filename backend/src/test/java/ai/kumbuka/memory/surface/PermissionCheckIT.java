@@ -127,7 +127,7 @@ class PermissionCheckIT {
         assertThat(read.statusCode()).as(read.asString()).isEqualTo(200);
         assertThat(read.jsonPath().getList("next.call", String.class))
             .as("the answer offers what the agent may do, and that is reading")
-            .containsExactly("read " + ADDRESS);
+            .containsExactly("read");
         String token = read.jsonPath().getString("conflict_token");
 
         assertRefused(call().header("If-Match", token).body(fields("content", "x"))

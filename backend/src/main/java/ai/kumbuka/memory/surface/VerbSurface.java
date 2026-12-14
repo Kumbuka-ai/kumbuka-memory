@@ -239,17 +239,19 @@ public class VerbSurface {
      * else can move.
      */
     public static List<NextStep> nextFor(EntryView entry) {
-        String address = entry.address().canonical();
         List<NextStep> next = new ArrayList<>();
         NextStepTexts texts = Texts.next();
         if (SurfaceDeclaration.openOn(AssistantVerb.READ, entry)) {
-            next.add(new NextStep("read " + address, texts.genericRead()));
+            next.add(new NextStep(SurfaceDeclaration.restName(AssistantVerb.READ),
+                texts.genericRead()));
         }
         if (SurfaceDeclaration.openOn(AssistantVerb.UPDATE, entry)) {
-            next.add(new NextStep("update " + address, texts.genericUpdate()));
+            next.add(new NextStep(SurfaceDeclaration.restName(AssistantVerb.UPDATE),
+                texts.genericUpdate()));
         }
         if (SurfaceDeclaration.openOn(AssistantVerb.WITHDRAW, entry)) {
-            next.add(new NextStep("withdraw " + address, texts.genericWithdraw()));
+            next.add(new NextStep(SurfaceDeclaration.restName(AssistantVerb.WITHDRAW),
+                texts.genericWithdraw()));
         }
         return List.copyOf(next);
     }
