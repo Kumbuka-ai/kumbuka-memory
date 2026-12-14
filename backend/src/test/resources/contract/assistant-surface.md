@@ -105,7 +105,7 @@ its declaration states.
 included, and is an empty list where it carries none.
 
 A **listing** (`memory_query`) carries `objects`, each in the shape above, and beside them
-`next_cursor` and `unaddressable`; it does not repeat the page size it was asked in (ADR-0049).
+`next_cursor`, and nothing else (C9.2); it does not repeat the page size it was asked in (ADR-0049).
 `next_cursor` is the one continuation: present, it is what `after` takes for the next page; absent,
 the page is the last. It is bound to the scope -- by its technical identity, so a scope of the same
 name in another estate is another scope --, the selector, the type, text and tag, the sort and the

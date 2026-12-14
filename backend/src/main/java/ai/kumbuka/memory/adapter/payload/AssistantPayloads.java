@@ -51,21 +51,20 @@ public final class AssistantPayloads {
     }
 
     /**
-     * A page of entries, with every reason it might not be the whole set.
+     * A page of entries.
      *
      * <p>The same members as on the generic surface
-     * ({@link Payloads.PagePayload}): {@code objects}, {@code next_cursor}
-     * absent on the last page, and {@code unaddressable}.
+     * ({@link Payloads.PagePayload}): {@code objects}, and {@code next_cursor}
+     * absent on the last page (C9.2).
      */
     public record AssistantPagePayload(
         @JsonProperty("objects") List<AssistantEntryPayload> objects,
-        @JsonProperty("next_cursor") @Nullable String nextCursor,
-        @JsonProperty("unaddressable") long unaddressable) {
+        @JsonProperty("next_cursor") @Nullable String nextCursor) {
 
         public static AssistantPagePayload of(EntryListing listing) {
             return new AssistantPagePayload(
                 listing.page().objects().stream().map(AssistantEntryPayload::of).toList(),
-                listing.page().nextCursor().orElse(null), listing.unaddressable());
+                listing.page().nextCursor().orElse(null));
         }
     }
 

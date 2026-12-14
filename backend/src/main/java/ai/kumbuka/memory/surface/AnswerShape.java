@@ -28,7 +28,7 @@ public enum AnswerShape {
     ENTRY_CREATED(Members.ENTRY, Members.FIELDS),
 
     /** A page of entries, at both depths of query. */
-    ENTRY_LISTING(List.of("objects", "next_cursor", "unaddressable"), List.of()),
+    ENTRY_LISTING(List.of("objects", "next_cursor"), List.of()),
 
     /** What a withdrawal did, and whether the address is free again. */
     WITHDRAWN(List.of(Members.ADDRESS, "outcome", "address_released", Members.NEXT), List.of()),

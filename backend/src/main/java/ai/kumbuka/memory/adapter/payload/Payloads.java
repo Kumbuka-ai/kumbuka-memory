@@ -230,21 +230,19 @@ public final class Payloads {
      * member with no value, so that "is there more" has one spelling and not
      * two.
      *
-     * <p>{@code unaddressable} is not padding. An entry whose key carries no
-     * selector has no address on this surface, so it cannot be listed — and a
-     * listing that dropped it silently would be lying about its own
-     * completeness. {@code create} refuses such a key, so a non-zero number
-     * here is a statement about data that arrived from somewhere else.
+     * <p>Nothing else: a page is exactly {@code objects} and
+     * {@code next_cursor} (C9.2). An entry whose key carries no selector has
+     * no address on this surface and is listed by no page; the digest of the
+     * scope counts it ({@link DigestPayload}).
      */
     public record PagePayload(
         @JsonProperty("objects") List<ListedEntryPayload> objects,
-        @JsonProperty("next_cursor") @Nullable String nextCursor,
-        @JsonProperty("unaddressable") long unaddressable) {
+        @JsonProperty("next_cursor") @Nullable String nextCursor) {
 
         public static PagePayload of(EntryListing listing) {
             return new PagePayload(
                 listing.page().objects().stream().map(ListedEntryPayload::of).toList(),
-                listing.page().nextCursor().orElse(null), listing.unaddressable());
+                listing.page().nextCursor().orElse(null));
         }
     }
 

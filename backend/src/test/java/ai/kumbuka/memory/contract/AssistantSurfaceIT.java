@@ -216,8 +216,8 @@ class AssistantSurfaceIT {
         assertThat(listing.isError()).isFalse();
         assertThat(listing.structured())
             .as("section 3: next_cursor is the one continuation, and on the last page it is "
-                + "absent rather than null")
-            .containsOnlyKeys("objects", "unaddressable");
+                + "absent rather than null, and a page carries nothing else (C9.2)")
+            .containsOnlyKeys("objects");
         List<Map<String, Object>> entries = listing.json()
             .getList("result.structuredContent.objects");
         assertThat(entries).hasSize(2);

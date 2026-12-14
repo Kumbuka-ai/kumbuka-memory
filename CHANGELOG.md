@@ -14,6 +14,11 @@ Each names what changed on the wire or in operation and what to do about it.
 
 ### On the wire
 
+- **A page is exactly `{objects, next_cursor}`.** The answer of `query` on
+  REST and of `memory_query` no longer carries `unaddressable`; the declared
+  answer shape `ENTRY_LISTING` names the two members alone, and the version of
+  the declaration changes with it. The count of entries no page can address
+  stays in the answer of `digest`.
 - **`SCOPE_READ_ONLY` carries `data.attempted` alone.** On MCP and on REST
   under `Kumbuka-Surface: assistant`, the refusal of a write to a caller whose
   permissions are read permissions only no longer carries `data.state` and

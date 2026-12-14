@@ -509,8 +509,7 @@ public class MemoryService {
         }
 
         if (token != null && named.isEmpty()) {
-            return new EntryListing(new Page<>(List.of(), Optional.empty()),
-                entries.unaddressableIn(resolved.scopeId(), actor.subject()));
+            return new EntryListing(new Page<>(List.of(), Optional.empty()));
         }
 
         MemoryRepository.Rows page = entries.page(new MemoryRepository.Keyset(
@@ -529,7 +528,7 @@ public class MemoryService {
             Memory last = page.entries().get(page.entries().size() - 1);
             next = Optional.of(new PageCursor(binding, last.key, last.createdAt).encode());
         }
-        return new EntryListing(new Page<>(views, next), page.unaddressable());
+        return new EntryListing(new Page<>(views, next));
     }
 
     // ======================================================================

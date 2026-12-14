@@ -134,7 +134,7 @@ final class DeclarationTranscript {
                     new Arg("sort", "string", false, "id", List.of("id", "created_at")),
                     new Arg("direction", "string", false, "asc", List.of("asc", "desc")),
                     new Arg("page_size", "integer", false, 50, List.of())),
-                "ENTRY_LISTING", List.of("objects", "next_cursor", "unaddressable"),
+                "ENTRY_LISTING", List.of("objects", "next_cursor"),
                 with("ADDRESS_MALFORMED", "KEY_MALFORMED", "TYPE_UNKNOWN",
                     "PAGE_SIZE_REJECTED", "CURSOR_MALFORMED", "CURSOR_FOREIGN",
                     "SORT_UNDECLARED")),

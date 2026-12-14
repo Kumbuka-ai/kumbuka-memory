@@ -167,14 +167,14 @@ class QueryRefusalAlignmentIT {
         Response rest = call().get(API + "/" + SCOPE + "?page_size=3");
         assertThat(rest.statusCode()).isEqualTo(200);
         assertThat(rest.jsonPath().getMap("$"))
-            .as("objects, next_cursor and unaddressable; no entries, no page_size echo")
-            .containsOnlyKeys("objects", "next_cursor", "unaddressable");
+            .as("exactly objects and next_cursor (C9.2); no entries, no page_size echo")
+            .containsOnlyKeys("objects", "next_cursor");
         assertThat(rest.jsonPath().getList("objects")).hasSize(3);
 
         Mcp.Result mcp = Mcp.call(QUERY, Mcp.args("scope", SCOPE, "page_size", 3));
         assertThat(mcp.isError()).as("%s", mcp).isFalse();
         assertThat(mcp.structured())
-            .containsOnlyKeys("objects", "next_cursor", "unaddressable");
+            .containsOnlyKeys("objects", "next_cursor");
         assertThat(mcp.strings("objects.address")).hasSize(3);
     }
 

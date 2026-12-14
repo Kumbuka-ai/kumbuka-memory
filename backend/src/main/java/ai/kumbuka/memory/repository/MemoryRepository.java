@@ -347,7 +347,7 @@ public class MemoryRepository {
         if (more) {
             found.remove(found.size() - 1);
         }
-        return new Rows(found, more, unaddressableIn(request.scopeId(), request.caller()));
+        return new Rows(found, more);
     }
 
     /**
@@ -367,12 +367,12 @@ public class MemoryRepository {
     /**
      * How many entries of a scope carry a key this surface cannot address.
      *
-     * <p>Reported, never hidden. An entry whose key has no dot has no selector
-     * and therefore no address, so it cannot appear in a listing that promises
-     * every address it carries can be handed back to a read. Dropping it
-     * silently would make a listing lie about its own completeness; counting it
-     * says "there are this many here that this surface cannot show you", which
-     * is a fact somebody can act on.
+     * <p>Reported by the digest, never hidden. An entry whose key has no dot
+     * has no selector and therefore no address, so it cannot appear in a
+     * listing that promises every address it carries can be handed back to a
+     * read, and a page carries nothing beside its objects and its cursor
+     * (C9.2). Counting it in the digest says "there are this many here that
+     * this surface cannot show you", which is a fact somebody can act on.
      *
      * <p>{@code create} refuses such a key, so this service never writes one.
      * A non-zero count is therefore a statement about data that arrived from
@@ -521,8 +521,8 @@ public class MemoryRepository {
         }
     }
 
-    /** The rows of one page, whether more follows them, and what this surface cannot show. */
-    public record Rows(List<Memory> entries, boolean more, long unaddressable) {
+    /** The rows of one page, and whether more follows them. */
+    public record Rows(List<Memory> entries, boolean more) {
     }
 
     /** How many entries of one type there are, and how long they are together. */
