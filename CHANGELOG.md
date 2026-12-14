@@ -1,0 +1,23 @@
+<!--
+Copyright (c) 2026 JBAConsult - Architekturberatung Johannes Bayer-Albert
+SPDX-License-Identifier: AGPL-3.0-only
+This file is part of Kumbuka and is licensed under the GNU Affero
+General Public License v3.0 only. See the LICENSE file in the
+repository root for the full licence text.
+-->
+# Changelog
+
+Changes a caller or an operator of the memory service notices, newest first.
+Each names what changed on the wire or in operation and what to do about it.
+
+## Unreleased
+
+### Operation
+
+- **The migration line refuses a migrator exempt from row-level security.**
+  `V12__migrator_attribute_check.sql` raises where the role Flyway connects as
+  (`MEMORY_MIGRATOR_USERNAME`) is a superuser or carries `BYPASSRLS`, as `V2`
+  already did for the runtime role. A deployment that migrates the schema as a
+  superuser stops at its first start with this release, naming the role;
+  migrate as a role created with `CREATEROLE` and without `SUPERUSER` and
+  `BYPASSRLS`, holding `CREATE` on the database.
