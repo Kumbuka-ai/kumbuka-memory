@@ -52,6 +52,21 @@ exceptions:
     target: MemoryService.readByLogicalId scope
     reason: The technical address names no scope, so the method checks memory.entry.read on the tenant and reads the entry through MemoryService.read, which checks the same permission against the scope the entry stands in; the scope is checked, once the row names it.
 
+  # --- The earlier spelling of a type, taken as input beside its vocabulary
+  # --- form for one release (C7.6).
+  - guard: VocabularyFormProbe
+    target: "memory_create type: 'open_question'"
+    reason: The earlier spelling of open-question, which the input still takes until the next release and the declaration lists beside the vocabulary form as the transition it is; no answer carries it (OpenQuestionSpellingIT). The entry goes with the tolerance.
+  - guard: VocabularyFormProbe
+    target: "memory_update type: 'open_question'"
+    reason: The earlier spelling of open-question, which the input still takes until the next release and the declaration lists beside the vocabulary form as the transition it is; no answer carries it (OpenQuestionSpellingIT). The entry goes with the tolerance.
+  - guard: VocabularyFormProbe
+    target: "memory_query type: 'open_question'"
+    reason: The earlier spelling of open-question, which the input still takes until the next release and the declaration lists beside the vocabulary form as the transition it is; no answer carries it (OpenQuestionSpellingIT). The entry goes with the tolerance.
+  - guard: VocabularyFormProbe
+    target: "memory_digest types: 'open_question'"
+    reason: The earlier spelling of open-question, which the input still takes until the next release and the declaration lists beside the vocabulary form as the transition it is; no answer carries it (OpenQuestionSpellingIT). The entry goes with the tolerance.
+
   # --- The rows of the shared code table whose condition the memory service
   # --- does not have (CATALOGUE.md, "The shared code table").
   - guard: SharedCodeTableProbe
