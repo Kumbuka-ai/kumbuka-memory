@@ -19,6 +19,7 @@ import ai.kumbuka.memory.domain.MemoryException;
 import ai.kumbuka.memory.domain.MemoryService;
 import ai.kumbuka.memory.domain.NextStep;
 import ai.kumbuka.memory.domain.EntryListing;
+import ai.kumbuka.memory.domain.PageCursor;
 import ai.kumbuka.memory.domain.PageRequest;
 import ai.kumbuka.memory.domain.Patch;
 import ai.kumbuka.memory.tenancy.TenantBound;
@@ -164,6 +165,15 @@ public class VerbSurface {
             // mistyped a selector would otherwise get an empty page, which
             // reads as "there is nothing of that kind here".
             AddressParser.parse(scope, selector, "x");
+        }
+        // The cursor's form is decided here, before the scope (C1.3): it is
+        // decidable without one, so an unreadable cursor answers
+        // CURSOR_MALFORMED on a scope the caller cannot see as on one it can,
+        // and says nothing about the scope. Its binding to the scope is
+        // decided by MemoryService once the scope is resolved.
+        String after = asked.page().after();
+        if (after != null) {
+            PageCursor.decode(after);
         }
         return memory.query(actor, scope, selector,
             new MemoryService.Narrowing(asked.type(), asked.text(), asked.tag()), asked.page());

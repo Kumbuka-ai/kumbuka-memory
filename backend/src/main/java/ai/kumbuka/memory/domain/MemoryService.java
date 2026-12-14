@@ -467,10 +467,11 @@ public class MemoryService {
      * find out what they are.
      *
      * <p>A cursor is held against the query it is handed to only after the
-     * scope is resolved. Its form is decidable without a scope, its binding is
-     * not: it names the scope by a mark of its technical identity, which only
-     * the resolution yields, and a scope this caller may not enter is the
-     * single not-found before anything is said about a cursor.
+     * scope is resolved. Its form is decidable without a scope and is decided
+     * before it, by the surface (C1.3); its binding is not: it names the scope
+     * by a mark of its technical identity, which only the resolution yields,
+     * and a scope this caller may not enter is the single not-found before
+     * anything is said about the binding of a cursor.
      *
      * <p>The tag is the scope's vocabulary, resolved once the scope is
      * visible, and combined with the other narrowings by AND. A token the

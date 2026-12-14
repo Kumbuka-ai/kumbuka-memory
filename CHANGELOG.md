@@ -14,6 +14,11 @@ Each names what changed on the wire or in operation and what to do about it.
 
 ### On the wire
 
+- **An unreadable cursor is refused before the scope.** `query` and
+  `memory_query` with an `after` that is no cursor answer `CURSOR_MALFORMED`
+  400 on a scope the caller cannot see as on one it can, where they answered
+  `NOT_FOUND` on the former. The form of a cursor says nothing about a scope;
+  its binding to the scope is still decided after it (`CURSOR_FOREIGN`).
 - **A page is exactly `{objects, next_cursor}`.** The answer of `query` on
   REST and of `memory_query` no longer carries `unaddressable`; the declared
   answer shape `ENTRY_LISTING` names the two members alone, and the version of

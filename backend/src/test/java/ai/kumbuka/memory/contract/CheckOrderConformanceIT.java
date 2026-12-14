@@ -37,12 +37,12 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * <p>Each case is a call on a scope of another tenant that carries one further
  * defect, of every kind this service decides after the scope: a type outside
- * the entry types, a field fixed for the life of an entry, a cursor the
- * service did not hand out, a stale conflict token, a missing one. Each
- * answers {@code NOT_FOUND}, on both surfaces: answering the defect instead
- * would tell the caller the scope is there. The grammar and form cases stand
- * beside them: an address out of the grammar and an argument the call does not
- * declare are refused as such, which says nothing about any scope.
+ * the entry types, a field fixed for the life of an entry, a stale conflict
+ * token, a missing one. Each answers {@code NOT_FOUND}, on both surfaces:
+ * answering the defect instead would tell the caller the scope is there. The
+ * grammar and form cases stand beside them: an address out of the grammar, an
+ * argument the call does not declare and a cursor nobody can read are refused
+ * as such, which says nothing about any scope.
  *
  * <p>Of the two write refusals the permission is decided first, by the
  * permission check before the method runs, and the lock after it, as an object
@@ -92,8 +92,6 @@ class CheckOrderConformanceIT {
                 "type", UNKNOWN_TYPE, "content", "x")));
         overMcp.put("memory_query a type outside the entry types",
             args("scope", INVISIBLE, "type", UNKNOWN_TYPE));
-        overMcp.put("memory_query a cursor not handed out",
-            args("scope", INVISIBLE, "after", "no-cursor"));
         overMcp.put("memory_update without the conflict token",
             args("address", ADDRESS, "fields", Map.of("content", "x")));
         overMcp.put("memory_update a stale conflict token",
@@ -115,8 +113,6 @@ class CheckOrderConformanceIT {
             "state", "draft")).post(API + "/" + INVISIBLE + "/decision"));
         overRest.put("query a type outside the entry types",
             () -> call().get(API + "/" + INVISIBLE + "/decision?type=" + UNKNOWN_TYPE));
-        overRest.put("query a cursor not handed out",
-            () -> call().get(API + "/" + INVISIBLE + "?after=no-cursor"));
         overRest.put("update without the conflict token",
             () -> call().body(fields("content", "x")).patch(ITEM));
         overRest.put("update a stale conflict token", () -> call().header("If-Match", "stale")
@@ -133,6 +129,19 @@ class CheckOrderConformanceIT {
                 .as("%s over REST: %s", what, answer.asString())
                 .isEqualTo(List.of(404, "NOT_FOUND"));
         });
+
+        // A cursor's form is argument form: decided without the scope and
+        // answered first, on a scope the caller cannot see as on one it can
+        // (C1.3, the paging codes).
+        assertThat(Mcp.call("memory_query", args("scope", INVISIBLE, "after", "no-cursor"))
+                .string("reason"))
+            .as("memory_query a cursor not handed out, over MCP, on the invisible scope")
+            .isEqualTo("CURSOR_MALFORMED");
+        Response cursor = call().get(API + "/" + INVISIBLE + "?after=no-cursor");
+        assertThat(List.of(cursor.statusCode(), cursor.jsonPath().getString("reason")))
+            .as("query a cursor not handed out, over REST, on the invisible scope: %s",
+                cursor.asString())
+            .isEqualTo(List.of(400, "CURSOR_MALFORMED"));
     }
 
     @Test
