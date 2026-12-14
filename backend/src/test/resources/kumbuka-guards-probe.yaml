@@ -1,0 +1,125 @@
+# Copyright (c) 2026 JBAConsult - Architekturberatung Johannes Bayer-Albert
+# SPDX-License-Identifier: AGPL-3.0-only
+# This file is part of Kumbuka and is licensed under the GNU Affero
+# General Public License v3.0 only. See the LICENSE file in the
+# repository root for the full licence text.
+
+# The probe fixture of the memory service (the kit's README, "The probe
+# fixture"): which calls of the image play which role, the scopes the writer of
+# the kit realm does and does not see and the locked one, the SQL a deployment
+# lays down before the service starts and the directory and seed after it,
+# and the table privileges of the runtime role.
+scopes:
+  visible: probe-memory       # tenant A; every member of the kit realm sees it
+  invisible: other-memory     # tenant B; its member sees it, no member of A does
+  locked: locked-memory       # tenant A, locked; the writer and the reader see it
+addresses:
+  absent: memory://probe-memory/decision/absent-entry
+  invisible: memory://other-memory/decision/seed-b
+database:
+  # As the superuser of the database, before the image starts: what a
+  # deployment provisions. The platform's runtime role; the platform chain of
+  # kumbuka-server, file for file as the release ships it (unpacked by the
+  # build, see pom.xml); the owner sweep of a deployment; the migrator of this
+  # service's schema.
+  before:
+    - probe/platform-role.sql
+    - probe/platform-chain/db/migration/V1__init.sql
+    - probe/platform-chain/db/migration/V2__scope_settings_source.sql
+    - probe/platform-chain/db/migration/V3__tenancy_rls.sql
+    - probe/platform-chain/db/migration/V4__team_settings_surrogate_pk.sql
+    - probe/platform-chain/db/migration/V6__scope_stats_projection.sql
+    - probe/platform-chain/db/migration/V7__team_alias.sql
+    - probe/platform-chain/db/migration/V8__memory_reference.sql
+    - probe/platform-chain/db/migration/V9__user_account_muted.sql
+    - probe/platform-chain/db/migration/V10__memory_content_length.sql
+    - probe/platform-chain/db/migration/V11__user_account_locale.sql
+    - probe/platform-chain/db/migration/V12__memory_protected.sql
+    - probe/platform-chain/db/migration/V13__backfill_owner_subject_to_sub.sql
+    - probe/platform-chain/db/migration/V14__governance_audit.sql
+    - probe/platform-chain/db/migration/V15__user_account_onboarding.sql
+    - probe/platform-chain/db/migration/V16__contentunit_mnemonic_head.sql
+    - probe/platform-chain/db/migration/V17__user_account_first_mcp_connected_at.sql
+    - probe/platform-chain/db/migration/V18__user_account_settings.sql
+    - probe/platform-chain/db/migration/V19__content_unit_channel_and_deleted_flag.sql
+    - probe/platform-chain/db/migration/V20__drop_protected_delete_block.sql
+    - probe/platform-chain/db/migration/V21__platform_tenancy_directory.sql
+    - probe/platform-chain/db/migration/V22__memory_service_directory_reader.sql
+    - probe/platform-chain/db/migration/V23__relocate_to_platform.sql
+    - probe/platform-chain/db/migration/V24__platform_read_contract.sql
+    - probe/platform-chain/db/migration/V25__core_runtime_role_executes_alias_resolution.sql
+    - probe/platform-chain/db/migration/V26__platform_tag_vocabulary.sql
+    - probe/platform-owners.sql
+    - probe/migrator.sql
+  # As the superuser, once the image is ready: the teams, scopes, members and
+  # tags of both tenants, and rows of both tenants in every tenant-bound table.
+  after:
+    - probe/directory.sql
+    - probe/seed.sql
+  # The table privileges of kumbuka_memory, as V2, V4, V10 and V11 of this
+  # service and V22 and V26 of the platform chain grant them.
+  grants:
+    memory.memory: SELECT, INSERT, UPDATE, DELETE
+    memory.content_relation: SELECT, INSERT, UPDATE, DELETE
+    memory.digest_preference: SELECT
+    memory.idempotency_key: SELECT, INSERT, UPDATE
+    memory.entry_tag: SELECT, INSERT, DELETE
+    platform.scope_access: SELECT
+    platform.tag_access: SELECT
+calls:
+  create:
+    rest:
+      method: POST
+      path: /api/{scope}/decision
+      body:
+        fields:
+          key: decision.probe-{unique}
+          type: decision
+          content: probe {unique}
+    mcp:
+      tool: memory_create
+      arguments:
+        scope: "{scope}"
+        selector: decision
+        fields:
+          key: decision.probe-{unique}
+          type: decision
+          content: probe {unique}
+  read:
+    rest:
+      method: GET
+      path: "{path}"
+    mcp:
+      tool: memory_read
+      arguments:
+        address: "{address}"
+  update:
+    rest:
+      method: PATCH
+      path: "{path}"
+      body:
+        fields:
+          content: changed {unique}
+    mcp:
+      tool: memory_update
+      arguments:
+        address: "{address}"
+        fields:
+          content: changed {unique}
+  list:
+    rest:
+      method: GET
+      path: /api/{scope}/decision
+    mcp:
+      tool: memory_query
+      arguments:
+        scope: "{scope}"
+        selector: decision
+  remove:
+    rest:
+      method: POST
+      path: "{path}:withdraw"
+    mcp:
+      tool: memory_withdraw
+      arguments:
+        address: "{address}"
