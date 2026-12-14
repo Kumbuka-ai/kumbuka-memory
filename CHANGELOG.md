@@ -14,6 +14,12 @@ Each names what changed on the wire or in operation and what to do about it.
 
 ### On the wire
 
+- **Every REST call refuses what it does not declare.** A query parameter on
+  `create`, `update`, `withdraw`, `tag_attach`, `tag_detach` and `digest`, and
+  a member of the body of `create` and `digest` that the call does not declare
+  (at the top level, or inside `fields` of `create`), answer `ARGUMENT_UNKNOWN`
+  400 with `data.accepts`, before the scope is looked at; they were read past
+  and dropped. `read` and `update` refused them already.
 - **`next` on REST names the REST verb alone.** Without
   `Kumbuka-Surface: assistant`, `next[].call` of an answer about an entry and
   of a withdrawal is `read`, `update`, `withdraw` or `create`, the call's name

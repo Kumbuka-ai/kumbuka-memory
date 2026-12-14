@@ -154,7 +154,7 @@ public class EntryResource {
         Optional<UUID> technical = AddressParser.technicalAddress(segment);
         if (technical.isPresent()) {
             call.is(AssistantVerb.READ);
-            refuseParametersOnAnItem(uri);
+            refuseQueryParameters(uri);
             return answer(verbs.readTechnical(caller.current(), technical.get()));
         }
         return query(segment, null, uri);
@@ -170,23 +170,28 @@ public class EntryResource {
      */
     @POST
     @Path("{segment}")
-    public Response scopePost(@PathParam("segment") String segment, String body) {
+    public Response scopePost(@PathParam("segment") String segment, @Context UriInfo uri,
+                              String body) {
         // A scope carries the compound reads in colon notation,
         // 'POST /api/<scope>:digest'. An entry is laid down under a selector,
         // so a create is posted one segment further in.
         CustomMethod.Split at = verbAt(segment, CustomMethod.Depth.SCOPE);
 
         return switch (at.known()) {
-            case DIGEST -> digest(at, body);
+            case DIGEST -> digest(at, uri, body);
             case WITHDRAW, TAG_ATTACH, TAG_DETACH -> throw new IllegalStateException(
                 at.verb() + " acts at item depth and cannot arrive here");
         };
     }
 
-    private Response digest(CustomMethod.Split at, String body) {
+    private Response digest(CustomMethod.Split at, UriInfo uri, String body) {
         call.is(AssistantVerb.DIGEST);
-        Payloads.DigestRequestPayload request =
-            read(body, Payloads.DigestRequestPayload.class).orElse(null);
+        refuseQueryParameters(uri);
+        Payloads.DigestRequestPayload request = readClosed(body,
+            Payloads.DigestRequestPayload.class, AssistantVerb.DIGEST,
+            AssistantVerb.DIGEST.topNames().stream().map(ArgumentName::value)
+                .filter(name -> !AssistantVerb.Names.SCOPE.equals(name))
+                .toList()).orElse(null);
         return Response.ok(Payloads.DigestPayload.of(
                 verbs.digest(caller.current(), at.address(),
                     Payloads.digestTypes(request).orElse(null),
@@ -232,6 +237,7 @@ public class EntryResource {
     public Response collectionPost(@PathParam("scope") String scope,
                                    @PathParam("selector") String segment,
                                    @HeaderParam(IDEMPOTENCY_KEY) @Nullable String idempotencyKey,
+                                   @Context UriInfo uri,
                                    String body) {
         CustomMethod.split(segment, CustomMethod.Depth.COLLECTION).ifPresent(at -> {
             throw new SurfaceException(SurfaceException.Reason.VERB_NOT_CARRIED,
@@ -239,8 +245,10 @@ public class EntryResource {
         });
 
         call.is(AssistantVerb.CREATE);
-        VerbSurface.NewEntry values =
-            Payloads.newEntry(read(body, Payloads.CreateRequestPayload.class).orElse(null));
+        refuseQueryParameters(uri);
+        VerbSurface.NewEntry values = Payloads.newEntry(readClosed(body,
+            Payloads.CreateRequestPayload.class, AssistantVerb.CREATE,
+            List.of(AssistantVerb.FIELDS)).orElse(null));
         String key = values.key();
         if (key != null && EntryAddress.isAddressable(key)) {
             call.aimsAt(EntryAddress.ofKey(scope, key).canonical());
@@ -269,7 +277,7 @@ public class EntryResource {
                          @Context UriInfo uri) {
         call.is(AssistantVerb.READ);
         call.aimsAt(new EntryAddress(scope, selector, id).canonical());
-        refuseParametersOnAnItem(uri);
+        refuseQueryParameters(uri);
         return answer(verbs.read(caller.current(),
             new AddressParser.Parts(scope, selector, id)));
     }
@@ -289,13 +297,16 @@ public class EntryResource {
                            @PathParam("selector") String selector,
                            @PathParam("id") String id,
                            @HeaderParam("If-Match") @Nullable String ifMatch,
+                           @Context UriInfo uri,
                            String body) {
         call.is(AssistantVerb.UPDATE);
         call.aimsAt(new EntryAddress(scope, selector, id).canonical());
+        refuseQueryParameters(uri);
         VerbSurface.Answer answer = verbs.update(caller.current(),
             new AddressParser.Parts(scope, selector, id),
             unquoted(ifMatch).orElse(null),
-            Payloads.patch(readClosed(body, AssistantVerb.UPDATE).orElse(null)));
+            Payloads.patch(readClosed(body, Payloads.UpdateRequestPayload.class,
+                AssistantVerb.UPDATE, List.of(AssistantVerb.FIELDS)).orElse(null)));
         return answer(answer);
     }
 
@@ -313,6 +324,7 @@ public class EntryResource {
                              @PathParam("selector") String selector,
                              @PathParam("id") String segment,
                              @HeaderParam("If-Match") @Nullable String ifMatch,
+                             @Context UriInfo uri,
                              String body) {
         // An entry carries three verbs in colon notation,
         // 'POST /api/<scope>/<selector>/<id>:withdraw', ':tag_attach' and
@@ -322,9 +334,9 @@ public class EntryResource {
         CustomMethod.Split at = verbAt(segment, CustomMethod.Depth.ITEM);
 
         return switch (at.known()) {
-            case WITHDRAW -> withdraw(scope, selector, at, ifMatch);
-            case TAG_ATTACH -> tag(AssistantVerb.TAG_ATTACH, scope, selector, at, body);
-            case TAG_DETACH -> tag(AssistantVerb.TAG_DETACH, scope, selector, at, body);
+            case WITHDRAW -> withdraw(scope, selector, at, uri, ifMatch);
+            case TAG_ATTACH -> tag(AssistantVerb.TAG_ATTACH, scope, selector, at, uri, body);
+            case TAG_DETACH -> tag(AssistantVerb.TAG_DETACH, scope, selector, at, uri, body);
             case DIGEST -> throw new IllegalStateException(
                 "digest acts at scope depth and cannot arrive here");
         };
@@ -338,9 +350,10 @@ public class EntryResource {
      * call left where it was.
      */
     private Response tag(AssistantVerb verb, String scope, String selector,
-                         CustomMethod.Split at, @Nullable String body) {
+                         CustomMethod.Split at, UriInfo uri, @Nullable String body) {
         call.is(verb);
         call.aimsAt(new EntryAddress(scope, selector, at.address()).canonical());
+        refuseQueryParameters(uri);
         String tag = Payloads.tagOf(verb, readTag(body, verb).orElse(null));
         AddressParser.Parts parts = new AddressParser.Parts(scope, selector, at.address());
         return answer(verb == AssistantVerb.TAG_ATTACH
@@ -349,9 +362,10 @@ public class EntryResource {
     }
 
     private Response withdraw(String scope, String selector, CustomMethod.Split at,
-                              @Nullable String ifMatch) {
+                              UriInfo uri, @Nullable String ifMatch) {
         call.is(AssistantVerb.WITHDRAW);
         call.aimsAt(new EntryAddress(scope, selector, at.address()).canonical());
+        refuseQueryParameters(uri);
         MemoryService.Withdrawn withdrawn = verbs.withdraw(caller.current(),
             new AddressParser.Parts(scope, selector, at.address()),
             unquoted(ifMatch).orElse(null));
@@ -438,15 +452,17 @@ public class EntryResource {
     }
 
     /**
-     * Refuses every query parameter on an address that names one entry.
+     * Refuses every query parameter on a call that declares none: every call
+     * but {@code query}, whose parameters are its arguments.
      *
      * <p>{@code ARGUMENT_UNKNOWN} with 400, as for any argument a verb does not
-     * declare (DEC-0042): {@code read} declares none, and that is decidable
-     * from the verb alone, without a scope. {@code accepts} lists the names
-     * the read takes as parameters, which are none; the names sent are the
-     * caller's input and are repeated nowhere (DEC-0043 R19).
+     * declare (DEC-0042, C7.8): a read, a write and a compound read take their
+     * arguments from the path, the headers and the body, and that is
+     * decidable from the verb alone, without a scope (C1.3). {@code accepts}
+     * lists the names the call takes as parameters, which are none; the names
+     * sent are the caller's input and are repeated nowhere (DEC-0043 R19).
      */
-    private static void refuseParametersOnAnItem(UriInfo uri) {
+    private static void refuseQueryParameters(UriInfo uri) {
         if (!uri.getQueryParameters().isEmpty()) {
             throw MemoryException.undeclared(List.of());
         }
@@ -475,21 +491,26 @@ public class EntryResource {
     }
 
     /**
-     * The body of an {@code update}, read closed: a name the call does not
-     * declare, beside {@code fields} or inside it, is refused by name as
+     * The body of a {@code create}, an {@code update} or a {@code digest},
+     * read closed: a name the call does not declare, at the top level of the
+     * body or inside {@code fields}, is refused by name as
      * {@code ARGUMENT_UNKNOWN} with what that level accepts, never read and
-     * dropped (DEC-0042). Decidable from the call alone, so it falls
+     * dropped (DEC-0042, C7.8). Decidable from the call alone, so it falls
      * before the scope is resolved (C1.3). The names fixed for the life of an
      * entry stay readable here, and are refused as such once the scope is
-     * resolved.
+     * resolved. An absent body is empty rather than an error: the verb
+     * refuses a missing body where it needs one, with a message that says
+     * what was missing.
+     *
+     * @param topLevel the names the top level of the body declares
      */
-    private Optional<Payloads.UpdateRequestPayload> readClosed(@Nullable String body,
-                                                               AssistantVerb verb) {
+    private <T> Optional<T> readClosed(@Nullable String body, Class<T> shape,
+                                       AssistantVerb verb, List<String> topLevel) {
         if (body == null || body.isBlank()) {
             return Optional.empty();
         }
         try {
-            return Optional.ofNullable(json.readerFor(Payloads.UpdateRequestPayload.class)
+            return Optional.ofNullable(json.readerFor(shape)
                 .with(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
                 .readValue(body));
         } catch (UnrecognizedPropertyException unknown) {
@@ -498,8 +519,10 @@ public class EntryResource {
             boolean inFields = unknown.getPath().size() > 1;
             throw MemoryException.undeclared(inFields
                 ? verb.fieldNames().stream().map(ArgumentName::value).toList()
-                : List.of(AssistantVerb.FIELDS));
+                : topLevel);
         } catch (JsonProcessingException e) {
+            // The parser's message quotes the body it rejected, so it goes
+            // nowhere: neither into the refusal nor into this exception.
             throw new SurfaceException(SurfaceException.Reason.PAYLOAD_MALFORMED);
         }
     }
@@ -524,27 +547,6 @@ public class EntryResource {
                 .filter(AssistantVerb.Names.TAG::equals)
                 .toList());
         } catch (JsonProcessingException e) {
-            throw new SurfaceException(SurfaceException.Reason.PAYLOAD_MALFORMED);
-        }
-    }
-
-    /**
-     * Deserialises the request body, after the shape has been decided.
-     *
-     * <p>An absent body is empty rather than an error: some verbs take one and
-     * some do not, and which is which is the verb's business rather than the
-     * transport's. The verb refuses a missing body where it needs one, with a
-     * message that says what was missing.
-     */
-    private <T> Optional<T> read(@Nullable String body, Class<T> shape) {
-        if (body == null || body.isBlank()) {
-            return Optional.empty();
-        }
-        try {
-            return Optional.ofNullable(json.readValue(body, shape));
-        } catch (JsonProcessingException e) {
-            // The parser's message quotes the body it rejected, so it goes
-            // nowhere: neither into the refusal nor into this exception.
             throw new SurfaceException(SurfaceException.Reason.PAYLOAD_MALFORMED);
         }
     }
