@@ -16,20 +16,20 @@
 
         TWO CALLER SURFACES, AND NO DEPENDENCY FOR EITHER BEYOND REST
 
-        The service carries its six verbs on two surfaces. The generic one is
+        The service carries its eight verbs on two surfaces. The generic one is
         REST under /api, and it is what the platform's router calls. The
         assistant one is MCP at /mcp: JSON-RPC 2.0 written by hand over the
         same quarkus-rest, with its tool list, schemas, descriptions and
         refusal catalogue derived from one declaration in the code. It exists
         because an installation without the router reaches a service only
-        through the service's own adapter, and the community edition must be
+        through the service's own adapter, and the service must be
         usable by an assistant on its own. A protocol library would have been
         a second dependency with configuration of its own, for a server side
         that fits in one class, and a second opinion about the schemas
         between the declaration and the caller — so there is none.
 
         Both surfaces are a bearer resource server on the platform's one
-        audience through quarkus-oidc (ADR-0034); the assistant surface adds
+        audience through quarkus-oidc; the assistant surface adds
         no setting of its own.
 
         THE HEALTH EXTENSION IS NOT A CALLER SURFACE. It is here because the
@@ -43,11 +43,10 @@
         platform service — plus the tests that observe each of them holding.
 
         DELIBERATELY ONE MODULE. The service publishes no frozen interface to
-        a second edition today, so a second module would carry no contract and
-        only cost a reactor. ee-memory consumes the whole jar at a pinned
-        released version and composes its enterprise modules on top of it
-        instead of forking the core (DEC-0038) — a named consumer, not a
-        contract. Nothing here is frozen by being published.
+        a downstream build today, so a second module would carry no contract and
+        only cost a reactor. A downstream composition build consumes the whole
+        jar at a pinned released version and composes its own modules on top of
+        it instead of forking the core — a consumer, not a contract. Nothing here is frozen by being published.
 
         DELIBERATELY NO DEPENDENCY ON A SIBLING SERVICE. The other services are
         built from the same substrate shape and share no code with this one: no
@@ -115,7 +114,7 @@
         <jspecify.version>1.0.0</jspecify.version>
         <!-- The permission check: contract and Quarkus binding, released together. -->
         <kumbuka-security.version>0.14.0</kumbuka-security.version>
-        <!-- The conformance kit, pinned per repository (ADR-0027): test scope only. -->
+        <!-- The conformance kit, pinned per repository: test scope only. -->
         <kumbuka-guards.version>0.1.3</kumbuka-guards.version>
         <!-- RFC 8785, for the canonical copy surface.CanonicalJson. -->
         <java-json-canonicalization.version>1.1</java-json-canonicalization.version>
@@ -186,8 +185,8 @@
             <artifactId>quarkus-qute</artifactId>
         </dependency>
 
-        <!-- Identity. A bearer resource server on the platform's one audience
-             (ADR-0034): the token is validated here, by this service, whether
+        <!-- Identity. A bearer resource server on the platform's one audience:
+             the token is validated here, by this service, whether
              or not something stood in front of it. -->
         <dependency>
             <groupId>io.quarkus</groupId>
@@ -295,7 +294,7 @@
         </dependency>
         <!--
             The conformance kit: one profile artefact, in test scope, and no
-            other artefact of the kit (ADR-0027 C9). Its static probes run in
+            other artefact of the kit. Its static probes run in
             the Surefire executions kumbuka-guards*, below, against the profile
             src/test/resources/kumbuka-guards.yaml. Resolved from GitHub
             Packages, see <repositories> below.
@@ -652,7 +651,7 @@
         entry every artefact not yet in the local repository would be asked of
         GitHub Packages first and answered 401 before it comes from Central. The
         id stays `central`, the one a mirror of Central is configured for
-        (the arrangement of ee-memory's memory-app/pom.xml).
+        (the same arrangement a downstream composition build uses).
 
         THE PACKAGES REPOSITORY CARRIES THE ID `github`, the id
         distributionManagement below names. GitHub Packages authenticates even
@@ -694,8 +693,9 @@
 
     <!--
         Where the library jar goes. The release workflow deploys here beside the
-        image push; ee-memory pins ai.kumbuka:kumbuka-memory at a released
-        version and resolves it from this repository (DEC-0038).
+        image push; a downstream composition build pins
+        ai.kumbuka:kumbuka-memory at a released
+        version and resolves it from this repository.
 
         The `github` id is what actions/setup-java authenticates with the
         workflow GITHUB_TOKEN, so no secret is named here. Both entries carry

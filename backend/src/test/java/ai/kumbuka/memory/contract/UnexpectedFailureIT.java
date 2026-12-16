@@ -47,7 +47,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * <p>The log line carries the reference, the call, and the class names of the
  * failure and its causes — never a message of any of them, never a stack
- * frame, and never the exception object (DEC-0051, C13.2). A message is text
+ * frame, and never the exception object. A message is text
  * nobody in the service wrote; a database names the row it rejected, and the
  * row holds the content. So each forced failure carries a marker in its
  * message, and where it has a cause, a second one there, and neither may be
@@ -65,7 +65,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class UnexpectedFailureIT {
 
     /**
-     * An edition whose withdrawal breaks, an identity that breaks for one
+     * A withdrawal implementation that breaks, an identity that breaks for one
      * subject, and a commit that breaks when armed.
      */
     public static class BrokenEdition implements QuarkusTestProfile {
@@ -144,7 +144,7 @@ class UnexpectedFailureIT {
         String reference = assertUnexpected(refusal, withdraw,
             Contract.patternOf("UNEXPECTED_FAILURE"), Map.of("call", withdraw));
         assertThat(refusal.text())
-            .as("the address the caller sent is not repeated (DEC-0042)")
+            .as("the address the caller sent is not repeated")
             .doesNotContain(ADDRESS);
         assertLoggedByShape(reference, withdraw, List.of(IllegalStateException.class,
             IllegalArgumentException.class), FailingWithdrawal.MESSAGE_MARKER,
@@ -167,7 +167,7 @@ class UnexpectedFailureIT {
         String reference = assertUnexpected(refusal, query,
             Contract.patternOf("UNEXPECTED_FAILURE"), Map.of("call", query));
         assertThat(refusal.message())
-            .as("the scope the caller sent is not repeated (DEC-0042)")
+            .as("the scope the caller sent is not repeated")
             .doesNotContain(SCOPE);
         assertLoggedByShape(reference, query, List.of(IllegalStateException.class),
             FailingCallerActor.DEFECT);

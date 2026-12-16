@@ -124,7 +124,7 @@ public class VerbSurface {
             conflictToken, patch), PlatformLog::updated));
     }
 
-    /** Takes an entry out of force, by whatever means this edition withdraws. */
+    /** Takes an entry out of force, by whatever means this service withdraws. */
     @Transactional
     public MemoryService.Withdrawn withdraw(Actor actor, AddressParser.Parts parts,
                                             @Nullable String conflictToken) {
@@ -137,7 +137,7 @@ public class VerbSurface {
     /**
      * The answer of a write, after its one INFO line (C13.3): the verb and
      * the entry by its technical address, for a write that wrote something.
-     * Written here and not in the domain, which logs nothing (DEC-0051, C4).
+     * Written here and not in the domain, which logs nothing.
      */
     private static <T> T logged(MemoryService.Written<T> written,
                                 Consumer<PlatformLog.TechnicalAddress> line) {
@@ -211,7 +211,7 @@ public class VerbSurface {
      * the projection: the permissions the call holds, and whether the
      * entry's scope is locked ({@link SurfaceDeclaration#openOn}). A second
      * table would drift from the one that decides what succeeds, and a listed
-     * call that is then refused is exactly what the rule forbids (DEC-0040).
+     * call that is then refused is exactly what the rule forbids.
      *
      * <p>{@code read} is here for every caller that holds the read
      * permission, which every role that reads an entry holds, so for them the

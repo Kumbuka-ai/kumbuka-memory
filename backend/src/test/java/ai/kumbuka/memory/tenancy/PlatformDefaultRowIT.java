@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 JBAConsult - Architekturberatung Johannes Bayer-Albert
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * This file is part of Kumbuka and is licensed under the GNU Affero
+ * General Public License v3.0 only. See the LICENSE file in the
+ * repository root for the full licence text.
+ */
 package ai.kumbuka.memory.tenancy;
 
 import io.quarkus.test.common.QuarkusTestResource;
@@ -164,7 +171,7 @@ class PlatformDefaultRowIT {
             assertThatThrownBy(() -> execute(c,
                 "UPDATE " + TABLE + " SET include_global = true"
                     + " WHERE tenant_id = '" + NULL_UUID + "'"))
-                .as("ADR-0005: the runtime role holds enumerated privileges, and UPDATE "
+                .as("the runtime role holds enumerated privileges, and UPDATE "
                     + "is not among them for this table")
                 .hasMessageContaining("permission denied");
             c.rollback();

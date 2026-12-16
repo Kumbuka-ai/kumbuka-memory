@@ -89,7 +89,7 @@ class McpProtocolIT {
             .jsonPath().getList("calls.identity", String.class);
         assertThat(tools)
             .as("tools/list is generated from the declaration, one tool per call under its "
-                + "identity, in its order (C4.2, ADR-0039)")
+                + "identity, in its order")
             .isEqualTo(identities);
     }
 

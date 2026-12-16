@@ -21,7 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Every remedy in the reason catalogue is stated as the act to perform, and
- * none as what to avoid (DEC-0042).
+ * none as what to avoid.
  *
  * <p>A test case and not a start check: whether the catalogue's start check
  * should refuse a negated remedy is part of the decision on where a service
@@ -48,7 +48,7 @@ class RemedyWordingTest {
 
         assertThat(negated(remedies))
             .as("a remedy names the act to perform; a caller that is a model carries out an "
-                + "instruction more reliably than it inverts a prohibition (DEC-0042)")
+                + "instruction more reliably than it inverts a prohibition")
             .isEmpty();
     }
 

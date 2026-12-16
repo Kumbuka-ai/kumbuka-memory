@@ -62,7 +62,7 @@ public class Memory {
     @Column(name = "logical_id", nullable = false)
     public UUID logicalId;
 
-    /** The coordinate within that identity. Always 1 in this edition. */
+    /** The coordinate within that identity. Always 1 in this service. */
     @Id
     @Column(name = "version", nullable = false)
     public int version = 1;
@@ -149,11 +149,11 @@ public class Memory {
     @Column(name = "is_deleted", nullable = false)
     public boolean isDeleted;
 
-    /** Reserved and not enforced in this edition. */
+    /** Reserved and not enforced in this service. */
     @Column(name = "valid_from")
     public Instant validFrom;
 
-    /** Reserved and not enforced in this edition. */
+    /** Reserved and not enforced in this service. */
     @Column(name = "valid_until")
     public Instant validUntil;
 
@@ -191,7 +191,7 @@ public class Memory {
      *
      * <p>This is the entry's conflict token. A caller reads it, hands it back
      * on the next write, and the write is refused when it is no longer the
-     * current one (DEC-0041) — so it has to move whenever the entry moves, and
+     * current one — so it has to move whenever the entry moves, and
      * it has to move for exactly the writes that changed something. There is
      * no maintenance trigger to do it: the schema carries none, and one added
      * now would fire for a direct SQL writer as well, which would make a token
@@ -227,8 +227,7 @@ public class Memory {
      *
      * <p>Two writes in one microsecond therefore answer two tokens, and a
      * clock set back never hands out a token the entry already had. A write
-     * that changes nothing does not call this, and keeps its token
-     * (DEC-0041).
+     * that changes nothing does not call this, and keeps its token.
      */
     public void changedAt(Instant at) {
         Instant now = StoredInstant.asStored(at);
@@ -245,8 +244,7 @@ public class Memory {
      *
      * <p>Called by the persistence context only for an update it found the
      * row changed in. A create is a persist and never arrives here, and a
-     * write that changes nothing flushes nothing and keeps its token
-     * (DEC-0041).
+     * write that changes nothing flushes nothing and keeps its token.
      */
     @PreUpdate
     void refuseAnUnstampedWrite() {

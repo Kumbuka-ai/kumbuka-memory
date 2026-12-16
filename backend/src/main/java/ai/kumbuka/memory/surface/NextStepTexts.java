@@ -12,7 +12,7 @@ import io.quarkus.qute.i18n.MessageBundle;
 
 /**
  * What a next step does, as {@code next} says it beside the call. The texts
- * are in {@code messages/next.properties}, phrased positively (DEC-0043 R21).
+ * are in {@code messages/next.properties}, phrased positively.
  *
  * <p>The assistant surface names a call by its tool and says what it does;
  * the generic surface names it with the address and says what to do. Both

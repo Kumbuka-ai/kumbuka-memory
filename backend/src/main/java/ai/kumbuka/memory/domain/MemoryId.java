@@ -19,8 +19,8 @@ import java.util.UUID;
  * {@code version} is a coordinate within it — so a reference to an entry is a
  * logical id, and a reference to one particular state of it carries the
  * version too. A surrogate key would have made "which row" and "which entry"
- * the same question, and they are not: this edition edits the head in place
- * and holds one version, while the shape is the one a copy-on-write edition
+ * the same question, and they are not: this service edits the head in place
+ * and holds one version, while the shape is the one a copy-on-write implementation
  * appends further versions against, against an unchanged identity.
  */
 public class MemoryId implements Serializable {

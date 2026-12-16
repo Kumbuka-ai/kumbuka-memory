@@ -18,7 +18,7 @@ import java.util.Optional;
  * The call the current request of the generic surface makes, and the surface
  * it is answered on.
  *
- * <p>A refusal names the call it refuses (DEC-0043 R10), and on this surface
+ * <p>A refusal names the call it refuses, and on this surface
  * the call is decided by the method, the depth of the path and a verb in
  * colon notation, all of which only the resource method has resolved. It
  * states the verb here as its first act, and the exception mapper reads it

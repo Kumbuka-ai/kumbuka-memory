@@ -14,7 +14,7 @@ import org.jboss.logging.Logger;
 
 /**
  * Every log line of the packages that serve a caller, and the only logger
- * they hold (DEC-0051, C4; C13.1, C13.2).
+ * they hold.
  *
  * <p>A line carries the platform's vocabulary and nothing else: the verb, the
  * technical address, the reason code, a count, the reference and the class

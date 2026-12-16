@@ -17,8 +17,8 @@ package ai.kumbuka.memory.domain;
  * one, withdrawing one, and tagging one.
  *
  * <p>What a permission is held by is not decided here. Which roles carry
- * which of these is the role mapping of the edition
- * ({@code platform.SystemRoles} in the open core), and whether a call holds
+ * which of these is the role mapping
+ * ({@code platform.SystemRoles} here), and whether a call holds
  * the permission its method declares is decided once, by the permission
  * check, before the method runs.
  */

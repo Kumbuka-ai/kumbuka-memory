@@ -67,7 +67,7 @@ import java.util.UUID;
 public class ScopeDirectory implements Scopes {
 
     /*
-     * The directory logs nothing (DEC-0051, C4). Its refusals are logged by
+     * The directory logs nothing. Its refusals are logged by
      * code where they arrive at the surface, in the REST refusal mapper and
      * the MCP adapter; the WARN for a session it could not bind is written
      * there too, beside the refusal that follows from it (C13.3).
@@ -220,7 +220,7 @@ public class ScopeDirectory implements Scopes {
      * The refusal of an unbound session, with the binding it lacks named in a
      * note for whoever reads the failure. The note is the cause's message: a
      * refusal carries no sentence for a caller, and no surface answers with a
-     * cause (DEC-0043 R18). Naming the cause is what stops the next person
+     * cause. Naming the cause is what stops the next person
      * from widening a privilege to fix a forgotten set_config.
      */
     private static MemoryException unbound(IllegalStateException note) {

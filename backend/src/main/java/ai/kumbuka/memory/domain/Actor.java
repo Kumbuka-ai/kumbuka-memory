@@ -16,7 +16,7 @@ package ai.kumbuka.memory.domain;
  * places is a value any other string can be handed to by mistake, and the
  * mistake is an authorship record with the wrong name on it.
  *
- * <p>There is no capacity here and no role. ADR-0034 has each recipient derive
+ * <p>There is no capacity here and no role. Each recipient of a token derives
  * the acting identity from its own validated security identity, and what this
  * actor may do is decided by the permission check before a method of the
  * domain runs — so a role carried here would be a second answer to a question

@@ -113,8 +113,8 @@ beyond `GITHUB_TOKEN` is named. A job-level `permissions:` block replaces the de
 ## 3. The facts of a call
 
 The binding ships no `CallFactsSource`; a service that embeds it without one does not build. The
-open core of the service carries the community implementation as a `@DefaultBean`, so that an
-edition with its own way of establishing facts replaces it without touching the core. In memory it
+service carries its default implementation as a `@DefaultBean`, so that a
+downstream composition build with its own way of establishing facts replaces it without touching the core. In memory it
 is `platform.CommunityCallFacts`; it establishes, per call:
 
 - **subject**: the token's principal (pin `quarkus.oidc.token.principal-claim=sub`);
@@ -124,7 +124,7 @@ is `platform.CommunityCallFacts`; it establishes, per call:
   service uses for every read of that view, each as a `ScopeGrant` with the scope's id and its slug
   -- carry both, so that no facade ever has to resolve one into the other;
 - **tenant**: the tenant the installation resolves;
-- **actor**: empty -- the community edition knows no delegated identity;
+- **actor**: empty -- this service knows no delegated identity;
 - **channel and authentication context**: as far as the token carries them (`azp`; `amr`, `acr`,
   `auth_time`), with a neutral value where it does not. No decision reads them.
 
@@ -139,7 +139,7 @@ statements in a test, count it and write its reason there.
 ## 4. The role mapping, and its catalogue test
 
 The mapping from the platform's system roles to the service's permissions is code, not
-configuration: in the community edition the system roles are fixed, there are no roles of a
+configuration: in this service the system roles are fixed, there are no roles of a
 tenant's own and no roles per scope. In memory it is `platform.SystemRoles`:
 
 | Role | Permissions |

@@ -31,7 +31,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * The check order: grammar and argument form, then the scope's visibility,
- * then the vocabulary, then the entry (C1.3, DEC-0042). A scope the caller
+ * then the vocabulary, then the entry. A scope the caller
  * cannot see answers {@code NOT_FOUND} whatever else is wrong with the call;
  * grammar and argument form are excepted and answer first.
  *
@@ -256,7 +256,7 @@ class CheckOrderConformanceIT {
             .containsExactly("read", "update", "withdraw", "tag_attach", "tag_detach");
     }
 
-    /** The security layer's 401 is handed back as it is (DEC-0042). */
+    /** The security layer's 401 is handed back as it is. */
     @Test
     void an_unauthenticated_call_gets_the_challenge_and_not_the_envelope() {
         Response unauthenticated = call().get(API + "/" + VISIBLE + "/decision");

@@ -12,8 +12,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The service's declaration, transcribed by hand: the counter-probe of
- * ADR-0039.
+ * The service's declaration, transcribed by hand: the counter-probe of the
+ * declaration in the code.
  *
  * <p>Written from the contract copy, the router's catalogue and the dispatch
  * that asked for the declaration, and never from the code that serves it.
@@ -163,8 +163,7 @@ final class DeclarationTranscript {
 
     /**
      * The answer shapes the router names for memory
-     * ({@code VerbCatalog.ResponseShape}, {@code Kumbuka-ai/platform} at main,
-     * read 2026-11-12). A shape outside them stops the router's catalogue
+     * ({@code VerbCatalog.ResponseShape} of the platform router). A shape outside them stops the router's catalogue
      * from loading.
      */
     static final List<String> ROUTER_SHAPES = List.of("ENTRY", "ENTRY_CREATED",
@@ -172,14 +171,14 @@ final class DeclarationTranscript {
 
     /**
      * The names under {@code fields} of an answer about one entry, {@code tags}
-     * last (the order of sprint 210: read carries the tags).
+     * last (read carries the tags).
      */
     static final List<String> ENTRY_FIELDS = List.of("scope", "key", "type", "content",
         "reference", "state", "private", "created_at", "updated_at", "tags");
 
     /**
      * The kinds of object that carry rules for their readers, as C5.8 of the
-     * contract names them for memory (platform-specs, as of 2026-12-14).
+     * contract names them for memory.
      */
     static final List<String> RULE_CARRYING = List.of("entry:constraint",
         "entry:convention", "digest");

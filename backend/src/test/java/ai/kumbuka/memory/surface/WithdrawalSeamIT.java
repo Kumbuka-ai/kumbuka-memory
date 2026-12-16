@@ -30,7 +30,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * A9 — the second half: the withdrawal is an extension point, and swapping it
  * changes what happens to the row and nothing else.
  *
- * <p>The community edition's own behaviour — a hard delete — is asserted in
+ * <p>This service's own behaviour — a hard delete — is asserted in
  * {@link EntrySurfaceIT}. This suite asserts the property that makes it an
  * extension point rather than an implementation detail: another implementation
  * takes effect without a line of {@code kumbuka-memory} changing, and the verb
@@ -47,7 +47,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @TestSecurity(user = SubstrateDatabaseResource.PROBE_SUBJECT, roles = "owner")
 class WithdrawalSeamIT {
 
-    /** The edition that keeps a record. Nothing else about the service changes. */
+    /** The withdrawal that keeps a record. Nothing else about the service changes. */
     public static class TombstoneEdition implements QuarkusTestProfile {
         @Override
         public Set<Class<?>> getEnabledAlternatives() {
@@ -85,8 +85,8 @@ class WithdrawalSeamIT {
         assertThat(withdrawn.jsonPath().getString("address"))
             .isEqualTo("memory://" + SCOPE + "/decision/storage-engine");
         assertThat(withdrawn.jsonPath().getString("outcome"))
-            .as("A9: what happened to the row is the edition's answer, and it reaches the "
-                + "caller as itself rather than as the community edition's")
+            .as("A9: what happened to the row is the withdrawal implementation's answer, and it reaches the "
+                + "caller as itself rather than as this service's")
             .isEqualTo("tombstoned");
 
         assertThat(rowsAtTheKey())
@@ -102,10 +102,10 @@ class WithdrawalSeamIT {
 
         boolean released = withdrawn.jsonPath().getBoolean("address_released");
         assertThat(withdrawn.jsonPath().getList("next.call", String.class))
-            .as("every call an answer lists must be one that actually succeeds "
-                + "(DEC-0040). So whether the address is free is read back after the act "
-                + "rather than inferred from the word the edition returned — this "
-                + "edition's tombstone leaves the key free, which an inference from "
+            .as("every call an answer lists must be one that actually succeeds. "
+                + "So whether the address is free is read back after the act "
+                + "rather than inferred from the word the withdrawal implementation returned — this "
+                + "tombstone leaves the key free, which an inference from "
                 + "'tombstoned' would have got wrong")
             .containsExactly(released
                 ? "create memory://" + SCOPE + "/decision"

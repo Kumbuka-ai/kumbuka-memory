@@ -54,7 +54,7 @@ public record EntryAddress(String scope, String selector, String id) {
      * The complete address, as every call takes it and every answer carries it.
      *
      * <p>Complete, never shortened: a caller hands what it reads straight back
-     * to the next call (DEC-0040), and a form without its scheme or its scope
+     * to the next call, and a form without its scheme or its scope
      * appears nowhere, prose included.
      */
     public String canonical() {

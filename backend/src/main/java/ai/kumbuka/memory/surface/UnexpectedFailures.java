@@ -25,7 +25,7 @@ import java.util.UUID;
  * <h2>The failure's class names, never its message</h2>
  *
  * The line carries the class names of the failure and of every cause, and
- * nothing else of them (DEC-0051, C13.2). A message is text nobody in this
+ * nothing else of them. A message is text nobody in this
  * service wrote: a database that refuses a row names the row, and the row
  * holds an entry's content. A stack trace says where, and the class names
  * already say what failed; the reference finds the line. So the failure is

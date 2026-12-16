@@ -14,8 +14,8 @@ import jakarta.enterprise.event.Observes;
 import java.util.Map;
 
 /**
- * Refuses to bring the service up on a refusal catalogue it cannot serve
- * (C8.5, DEC-0043 R12): a code of {@link RefusalCode} without a message or a
+ * Refuses to bring the service up on a refusal catalogue it cannot serve:
+ * a code of {@link RefusalCode} without a message or a
  * remedy, or with a text that does not build.
  *
  * <p>At start and not at the first refusal: a missing text found by a caller

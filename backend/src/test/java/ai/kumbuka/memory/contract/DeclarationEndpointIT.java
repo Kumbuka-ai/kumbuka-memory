@@ -26,7 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * The declaration the generic surface publishes, against an independent
- * transcription of it (ADR-0039): the counter-probe.
+ * transcription of it: the counter-probe.
  *
  * <p>{@code GET /api/declaration} must carry, for every verb, its identity,
  * its name on the REST surface, its effect class in the router's names, its
@@ -112,7 +112,7 @@ class DeclarationEndpointIT {
                 } else if (!Boolean.TRUE.equals(argument.get("required"))
                         && !description.contains("left out or sent as null")) {
                     missing.add(where + " is optional and its description names no default "
-                        + "and no null (DEC-0043 R17): " + description);
+                        + "and no null: " + description);
                 }
                 Object values = argument.get("value_descriptions");
                 if (values instanceof List<?> list) {

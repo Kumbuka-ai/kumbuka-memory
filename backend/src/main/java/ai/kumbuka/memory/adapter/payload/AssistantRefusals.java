@@ -26,7 +26,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Every refusal of the assistant surface, in the envelope of DEC-0042, and the
+ * Every refusal of the assistant surface, in the platform's one refusal envelope, and the
  * message of every refusal of the generic one.
  *
  * <h2>What a message is made of</h2>
@@ -35,7 +35,7 @@ import java.util.regex.Pattern;
  * with facts of the placeholder types the declaration builds: the call, the
  * argument a refusal concerns, its position, the names the call declares, and
  * the service's bounds. Never a value the caller sent: a refusal is logged and
- * a value can be content (DEC-0042, DEC-0043 R18). A refusal raised in the
+ * a value can be content. A refusal raised in the
  * domain carries no sentence at all, only its reason and the names of the
  * arguments it concerns, and a name is turned into a placeholder only by
  * finding it in the call's declaration.
@@ -44,13 +44,13 @@ import java.util.regex.Pattern;
  *
  * {@code attempted} on every refusal. On a refusal of a call's arguments also
  * {@code offenders}, naming the arguments or their positions and never their
- * values (DEC-0042, DEC-0043 R19); on a refusal of an undeclared name, or of a
+ * values; on a refusal of an undeclared name, or of a
  * value outside a fixed set, {@code accepts}, the names or values declared.
  * Where the refusal concerns an entry this caller may see, also its
  * {@code state} and {@code next}: the calls the remedy names, each kept only
  * if it would succeed for this caller, judged from the same permissions of the
  * caller that decide an answer's {@code next}. A stale conflict token additionally
- * carries the entry as this caller's own read would answer it (DEC-0041).
+ * carries the entry as this caller's own read would answer it.
  * {@code NOT_FOUND} carries no {@code data} at all, on this surface as on the
  * generic one, so that its three causes cannot be told apart (C8.4).
  *

@@ -29,7 +29,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * The facts of a call, as the community edition establishes them: from the
+ * The facts of a call, as this service establishes them by default: from the
  * verified token and the platform's scope view, and from nothing else.
  *
  * <ul>
@@ -44,7 +44,7 @@ import java.util.stream.Collectors;
  *       technical identity and its slug, so that nobody has to resolve one
  *       from the other.</li>
  *   <li><b>Tenant</b>: the tenant the installation resolves.</li>
- *   <li><b>Actor</b>: none. The community edition knows no delegated
+ *   <li><b>Actor</b>: none. This service knows no delegated
  *       identity.</li>
  *   <li><b>Channel and authentication</b>: as far as the token carries them --
  *       the client it was issued to ({@code azp}); the methods ({@code amr}),
@@ -54,7 +54,7 @@ import java.util.stream.Collectors;
  *       decision of this service reads either.</li>
  * </ul>
  *
- * <p>A default bean: an edition that establishes the facts otherwise brings
+ * <p>A default bean: a downstream composition build that establishes the facts otherwise brings
  * its own implementation and this one stands down. The binding calls it once
  * per authenticated call, off the event loop, and fails the call if it fails;
  * a principal without a name has no facts, and every declared method refuses

@@ -33,7 +33,7 @@ import java.util.List;
  * resource, which is the one for an unauthenticated call.
  *
  * <p>The header decides the names and nothing else: who calls and what that
- * caller may do come from the verified identity as always (ADR-0034). Only
+ * caller may do come from the verified identity as always. Only
  * the REST surface reads it; the MCP adapter is not under {@code /api} and
  * never sees this filter.
  */

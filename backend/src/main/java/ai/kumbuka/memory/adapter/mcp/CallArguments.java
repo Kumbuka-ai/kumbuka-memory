@@ -43,8 +43,8 @@ import java.util.Optional;
  *
  * <p>The page size is the one argument whose wrong kind is not
  * {@code ARGUMENT_INVALID}. Every page size the verb cannot take — out of
- * range, not a number, not a whole one — is {@code PAGE_SIZE_REJECTED}
- * (ADR-0049), on this surface as on the generic one, where a query parameter
+ * range, not a number, not a whole one — is {@code PAGE_SIZE_REJECTED},
+ * on this surface as on the generic one, where a query parameter
  * has no kind to be wrong in.
  */
 final class CallArguments {
@@ -161,7 +161,7 @@ final class CallArguments {
 
     /**
      * Refuses a list element that is not a text, naming its position as the
-     * argument's path ({@code types[2]}) and never the value (DEC-0043 R19).
+     * argument's path ({@code types[2]}) and never the value.
      */
     private static void requireTextElements(ArgumentName name, Object value) {
         if (!(value instanceof List<?> list)) {

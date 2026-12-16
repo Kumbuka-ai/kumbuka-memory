@@ -30,11 +30,10 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * <h2>The case, as it arises</h2>
  *
- * The enterprise composition serves many tenants from one database. V4 seeds
+ * A downstream composition build serves many tenants from one database. V4 seeds
  * a digest selection for the tenant bound when the migration ran, and every
  * tenant admitted afterwards has none — so {@code digest} answered it
- * {@code 500 no digest selection is stored}. Measured while building
- * {@code Kumbuka-ai/ee-memory} #1, and this is the probe for the fix.
+ * {@code 500 no digest selection is stored}. This is the probe for the fix.
  *
  * <h2>Why the run under test is a second Quarkus, and why it deletes a row</h2>
  *
@@ -117,8 +116,8 @@ class SecondTenantDigestIT {
         Response digest = call().post(API + "/" + SCOPE + ":digest");
 
         assertThat(digest.statusCode())
-            .as("before V5 this was 500 'no digest selection is stored'. After the "
-                + "production window of sprint 189 an assistant loads its memory through "
+            .as("before V5 this was 500 'no digest selection is stored'. An "
+                + "assistant loads its memory through "
                 + "this verb, so that refusal is a session that starts with no memory")
             .isEqualTo(200);
         assertThat(digest.jsonPath().getList("selected_types", String.class))

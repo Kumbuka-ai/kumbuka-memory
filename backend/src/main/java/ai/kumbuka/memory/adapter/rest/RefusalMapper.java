@@ -258,7 +258,7 @@ public class RefusalMapper implements ExceptionMapper<SurfaceException> {
      * route does not take is {@code VERB_NOT_CARRIED} with the route's
      * {@code Allow} and the verbs carried at the address. Every other status of
      * the framework, the security layer's among them, goes back unchanged (the
-     * authentication exception of DEC-0042). Anything else is a defect on our
+     * refusal envelope does not cover authentication). Anything else is a defect on our
      * side, logged once with a reference and answered with it.
      *
      * <p>Registered for {@code Throwable} and therefore chosen only where no

@@ -137,7 +137,7 @@ public enum AssistantVerb {
             Argument.top(Names.TAG, Argument.STRING, true, ArgumentDescriptions::tagDetachTag)),
         List.of());
 
-    /** The name of the object that carries everything a call writes (DEC-0040). */
+    /** The name of the object that carries everything a call writes. */
     public static final String FIELDS = "fields";
 
     private final String call;
@@ -152,7 +152,7 @@ public enum AssistantVerb {
         this.fieldArguments = List.copyOf(fields);
     }
 
-    /** The tool name: {@code memory_<verb>} (DEC-0043). */
+    /** The tool name: {@code memory_<verb>}. */
     public String call() {
         return call;
     }

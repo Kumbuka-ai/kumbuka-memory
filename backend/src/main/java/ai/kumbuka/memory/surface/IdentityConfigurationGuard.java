@@ -41,7 +41,7 @@ import java.util.Optional;
  * audience is not validated. A deployment that lost the value would accept a
  * token minted for anything at all, with a clean start and no error — which is
  * the same failure shape as the principal claim and belongs in the same guard.
- * ADR-0034 gives the platform one audience and makes every recipient validate
+ * The platform has one audience, and every recipient validates
  * it; what the value IS is a deployment's to configure, and what this asserts
  * is that there is one.
  *
@@ -104,8 +104,8 @@ public class IdentityConfigurationGuard {
             throw refused(PlatformLog.StartProblem.AUDIENCE_NOT_SET,
                 new IllegalStateException("'" + AUDIENCE_KEY + "' is not set, so no audience would be validated and "
                     + "a token minted for any other resource would be accepted here. "
-                    + "ADR-0034 gives the platform one audience and has every recipient "
-                    + "validate it against the identifier its own installation "
+                    + "The platform has one audience, and every recipient validates "
+                    + "it against the identifier its own installation "
                     + "configures. Set MEMORY_OIDC_AUDIENCE."));
         }
     }

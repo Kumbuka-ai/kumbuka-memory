@@ -33,7 +33,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * No refusal of the assistant surface repeats a value the caller sent, in
- * its message or in any member of {@code data} (DEC-0042).
+ * its message or in any member of {@code data}.
  *
  * <h2>How</h2>
  *
@@ -56,13 +56,13 @@ import static org.assertj.core.api.Assertions.assertThat;
  * <h2>One member of data that carries an address</h2>
  *
  * A stale conflict token is answered with the entry as this caller's own
- * read would answer it (DEC-0041), and that answer carries the entry's
+ * read would answer it, and that answer carries the entry's
  * address. Its {@code data} is therefore searched for the stale token, which
  * it must not repeat, and not for the address. The contract records the
  * departure in section 8.
  *
  * <p>Extended on 2026-10-15 with an undeclared argument whose NAME carries the
- * mark, at the top and under {@code fields} (DEC-0043 R19): its red run
+ * mark, at the top and under {@code fields}: its red run
  * against the surface before that change found both names repeated, in the
  * message and under {@code data.offenders}.
  *
@@ -215,7 +215,7 @@ class RefusalValueConformanceIT {
         }
 
         assertThat(repeated)
-            .as("a refusal is logged, and a value can be content (DEC-0042)")
+            .as("a refusal is logged, and a value can be content")
             .isEmpty();
         assertThat(raised)
             .as("every code section 4.4 of the contract declares for this surface is raised "
@@ -259,7 +259,7 @@ class RefusalValueConformanceIT {
     /**
      * Which of several values was wrong is named by its position as the
      * argument's path, and an undeclared name is answered with the declared
-     * ones (DEC-0043 R19).
+     * ones.
      *
      * <p>The red run, observed on 2026-10-15 against the surface before this
      * change: a digest with one unknown type of two answered
@@ -293,7 +293,7 @@ class RefusalValueConformanceIT {
 
     /**
      * The protocol answers a method or a tool it does not have with the ones
-     * it has, and never with the name that arrived (DEC-0043 R19, R20).
+     * it has, and never with the name that arrived.
      *
      * <p>The red run, observed on 2026-10-15 before this change: the unknown
      * method was answered opening with the name sent, {@code zqmark/list is
@@ -325,8 +325,7 @@ class RefusalValueConformanceIT {
      * The generic surface words its refusals as the assistant surface does,
      * from the declared patterns, and repeats nothing the caller sent either:
      * not a path segment, a body value, a query parameter's name or value, a
-     * header's value, nor the text a JSON parser quotes from a broken body
-     * (DEC-0043 R18).
+     * header's value, nor the text a JSON parser quotes from a broken body.
      *
      * <p>The red run, observed on 2026-10-15 before this change: 10 of the 26
      * cases repeated what the caller sent -- the domain's own sentences named
@@ -433,7 +432,7 @@ class RefusalValueConformanceIT {
             }
         }
         assertThat(repeated)
-            .as("a refusal is logged, and a value can be content (DEC-0042, DEC-0043 R18)")
+            .as("a refusal is logged, and a value can be content")
             .isEmpty();
         assertThat(otherCode).as("each case raises the code it is written for").isEmpty();
     }

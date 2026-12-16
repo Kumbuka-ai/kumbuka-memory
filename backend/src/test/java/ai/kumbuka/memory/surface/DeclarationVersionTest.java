@@ -17,7 +17,7 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * The declaration's version is a hash over its content (ADR-0039): any change
+ * The declaration's version is a hash over its content: any change
  * yields a new one, and the same content the same one whatever order its keys
  * were written in. It is taken over the canonical form of the reference
  * (C5.3), so a text that carries a control character is written the way the

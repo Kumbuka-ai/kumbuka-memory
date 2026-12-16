@@ -23,12 +23,11 @@ import static ai.kumbuka.memory.surface.SurfaceFixture.fields;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * A1 — the six verbs over REST, against the wire form DEC-0040 to DEC-0042
- * prescribe.
+ * A1 — the verbs over REST, against the wire form the platform prescribes.
  *
- * <p>Every expectation here is taken from those three nodes and from the
- * dispatch's own contract text, never from what this service happens to
- * answer. Where the two would differ, the node wins and this suite goes red.
+ * <p>Every expectation here is taken from that wire form and from the
+ * service's contract text, never from what this service happens to
+ * answer. Where the two would differ, the contract wins and this suite goes red.
  *
  * <h2>Why the probe is over HTTP and not against the verb surface</h2>
  *
@@ -77,7 +76,7 @@ class EntrySurfaceIT {
 
         assertThat(created.jsonPath().getString("address"))
             .as("every address a service returns is COMPLETE and can be handed back to "
-                + "the next call unchanged (DEC-0040) — a form without its scheme or its "
+                + "the next call unchanged — a form without its scheme or its "
                 + "scope appears nowhere")
             .isEqualTo(ADDRESS);
         assertThat(created.jsonPath().getString("fields.key")).isEqualTo(KEY);
@@ -98,7 +97,7 @@ class EntrySurfaceIT {
 
         assertThat(created.jsonPath().getList("next.call", String.class))
             .as("every answer about an object names the calls open to this caller "
-                + "(REQ-0152 via DEC-0040), each with the complete address")
+                + "each with the complete address")
             .containsExactlyInAnyOrder("read " + ADDRESS, "update " + ADDRESS,
                 "withdraw " + ADDRESS);
         assertThat(created.jsonPath().getList("next.does", String.class))
@@ -121,10 +120,10 @@ class EntrySurfaceIT {
             .isEqualTo("ADDRESS_OCCUPIED");
         assertThat(second.asString())
             .as("the address is the scope and the key the caller sent, and a refusal repeats "
-                + "no value the caller sent (DEC-0042)")
+                + "no value the caller sent")
             .doesNotContain(ADDRESS);
         assertThat(second.jsonPath().getString("message"))
-            .as("the message names the remedy, which DEC-0042 requires where there is one")
+            .as("the message names the remedy where there is one")
             .contains("update");
 
         assertThat(call().get(API + "/" + SCOPE + "/decision/storage-engine")
@@ -211,7 +210,7 @@ class EntrySurfaceIT {
         assertThat(answer.statusCode()).isEqualTo(404);
         assertThat(answer.jsonPath().getString("reason")).isEqualTo("NOT_FOUND");
         assertThat(answer.jsonPath().getMap("data"))
-            .as("the not-found class carries no data at all (DEC-0042), because anything "
+            .as("the not-found class carries no data at all, because anything "
                 + "in it would be a difference the three cases could be told apart by")
             .isNull();
     }
@@ -237,7 +236,7 @@ class EntrySurfaceIT {
         assertThat(stale.jsonPath().getString("reason")).isEqualTo("CONFLICT_TOKEN_STALE");
         assertThat(stale.jsonPath().getString("data.conflict_token"))
             .as("a stale token is refused WITH the current token and the entry as this "
-                + "caller's own read would answer it (DEC-0041), so the write can be "
+                + "caller's own read would answer it, so the write can be "
                 + "re-formed from the refusal instead of from a second read")
             .isEqualTo(token);
         assertThat(stale.jsonPath().getString("data.fields.content")).isEqualTo("postgres");
@@ -263,7 +262,7 @@ class EntrySurfaceIT {
 
         assertThat(repeated.statusCode()).isEqualTo(200);
         assertThat(repeated.jsonPath().getString("conflict_token"))
-            .as("DEC-0041: an update whose values equal the current projection writes "
+            .as("an update whose values equal the current projection writes "
                 + "nothing, allocates no new token and does not change the entry's change "
                 + "time — so a retry that arrives twice is not a second version")
             .isEqualTo(token);
@@ -296,14 +295,14 @@ class EntrySurfaceIT {
 
         assertThat(call().post(item + ":withdraw").statusCode())
             .as("a withdrawal is a write and carries the conflict token like every other "
-                + "one (DEC-0041)")
+                + "one")
             .isEqualTo(428);
 
         Response withdrawn = call().header("If-Match", token).post(item + ":withdraw");
         assertThat(withdrawn.statusCode()).isEqualTo(200);
         assertThat(withdrawn.jsonPath().getString("address")).isEqualTo(ADDRESS);
         assertThat(withdrawn.jsonPath().getString("outcome"))
-            .as("the community edition forgets: an erasure obligation honoured by setting "
+            .as("this service forgets: an erasure obligation honoured by setting "
                 + "a boolean is not an erasure")
             .isEqualTo("destroyed");
         assertThat(withdrawn.jsonPath().getBoolean("address_released")).isTrue();
@@ -351,12 +350,12 @@ class EntrySurfaceIT {
             .get(API + "/" + SCOPE + "/decision/storage-engine?type=convention");
 
         assertThat(answer.statusCode())
-            .as("an argument read does not declare, decidable without a scope (DEC-0042)")
+            .as("an argument read does not declare, decidable without a scope")
             .isEqualTo(400);
         assertThat(answer.jsonPath().getString("reason")).isEqualTo("ARGUMENT_UNKNOWN");
         assertThat(answer.jsonPath().getList("data.accepts", String.class))
             .as("answered with the parameters a read takes, which are none, and never "
-                + "with the one that arrived (DEC-0043 R19)")
+                + "with the one that arrived")
             .isEmpty();
     }
 

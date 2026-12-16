@@ -50,7 +50,7 @@ import java.util.Set;
  *
  * {@link EntryFieldsPayload#of} is the only place a stored entry becomes a field map.
  * A stale-token refusal carries the entry as the caller's own {@code read}
- * would answer it (DEC-0041), and it gets there through this same method — a
+ * would answer it, and it gets there through this same method — a
  * second projection on the refusal path is exactly what that node forbids,
  * because the two would eventually answer different field sets and the
  * refusal would be describing a different object.
@@ -73,7 +73,7 @@ public final class Payloads {
     /**
      * The body of a {@code create}.
      *
-     * <p>Everything written is under {@code fields} (DEC-0040); the scope and
+     * <p>Everything written is under {@code fields}; the scope and
      * the selector are the address and stay in the path. The key is under
      * {@code fields} because it is stored on the entry and answered by
      * {@code read} — it is a value, and the address is derived from it.
@@ -124,7 +124,7 @@ public final class Payloads {
      * The fields of an entry, in both directions.
      *
      * <p>The same record a caller writes and a caller reads, which is what
-     * DEC-0040 asks for: a writing verb takes its values keyed by the names
+     * the platform's wire form asks for: a writing verb takes its values keyed by the names
      * {@code read} answers with. The fields a write may not set are refused by
      * the verb rather than left out of this type — a caller that sent
      * {@code scope} needs to be told it is fixed, and a type that could not
@@ -202,7 +202,7 @@ public final class Payloads {
      * One entry inside a listing.
      *
      * <p>Every entry carries its own address, its own token and its own next
-     * steps (DEC-0040). A listing that carried one token for the set would be
+     * steps. A listing that carried one token for the set would be
      * handing out a token about the wrong thing.
      */
     public record ListedEntryPayload(
@@ -221,8 +221,8 @@ public final class Payloads {
      * A page of entries, with every reason it might not be the whole set.
      *
      * <p>The entries stand under {@code objects}, the one name every list of
-     * the platform carries them under, and the request is not repeated
-     * (ADR-0049): the page size a caller asked in is its own value.
+     * the platform carries them under, and the request is not repeated:
+     * the page size a caller asked in is its own value.
      *
      * <p>{@code next_cursor} is the one continuation: present, it is what to
      * pass as {@code after} for the next page; absent — not null, absent — the
@@ -251,7 +251,7 @@ public final class Payloads {
     /**
      * The answer to a withdrawal.
      *
-     * <p>No {@code fields}, and the absence is the answer: in this edition the
+     * <p>No {@code fields}, and the absence is the answer: in this service the
      * entry is gone, so there is nothing to project. What the caller gets
      * instead is which of the two things happened — destroyed or retired —
      * and whether the address is free again, which is what decides whether
@@ -356,7 +356,7 @@ public final class Payloads {
      * One envelope for every refusal, whichever half of the surface made it.
      *
      * <p>{@code { reason, message }} with the machine-readable detail under
-     * {@code data} (DEC-0042). The not-found class is collapsed here and
+     * {@code data}. The not-found class is collapsed here and
      * nowhere else.
      *
      * <p>An empty detail means the member is ABSENT and not present-and-empty.
@@ -383,15 +383,13 @@ public final class Payloads {
         /*
          * The one message lives in the bundles as the NOT_FOUND message and
          * remedy, and is the platform's own text rather than one of this
-         * service's making: transcribed character for character from
-         * {@code RouterException.NOT_FOUND_MESSAGE} in
-         * {@code Kumbuka-ai/platform}, {@code origin/main} at {@code 91d6a3d},
-         * {@code router/src/main/java/ai/kumbuka/router/surface/RouterException.java},
-         * read 2026-09-21. DEC-0042 collapses the class "whether a service or
-         * the router produced the answer", and a caller comparing two refusals
-         * would read a text of this service's own as saying which hop answered,
-         * and so which schemes have a service behind them at all — the
-         * enumeration oracle ADR-0011 exists against. The worklist and the
+         * service's making: transcribed character for character from the
+         * platform router's not-found message. The platform's refusal rules
+         * collapse the class "whether a service or the router produced the
+         * answer", and a caller comparing two refusals would read a text of
+         * this service's own as saying which hop answered, and so which schemes
+         * have a service behind them at all — an enumeration oracle the
+         * platform closes deliberately. The worklist and the
          * dispatch service carry the same text, for the same reason.
          *
          * <p>Anything interpolated into it — a slug, an address, a count —
@@ -408,7 +406,7 @@ public final class Payloads {
          * The reasons that answer as the not-found class.
          *
          * <p>Three, and the line between them and everything else is the one
-         * DEC-0042 draws: an address that names nothing, an address in a scope
+         * the platform's refusal rules draw: an address that names nothing, an address in a scope
          * that is not this caller's to see, and — folded into the first by the
          * statement that produced it — another author's private entry. A
          * reason describing a scope the caller CAN see is not in here: a lock
@@ -498,7 +496,7 @@ public final class Payloads {
             }
             // Worded from the reason's declared pattern, as the assistant
             // surface words it: the domain's sentence was written beside the
-            // check and is no text addressed to a caller (DEC-0043 R18).
+            // check and is no text addressed to a caller.
             RefusalCode code = RefusalCode.of(e.reason());
             return new RefusalPayload(code.name(), AssistantRefusals.messageFor(verb, e,
                 RefusalCatalogue.of(code)), wireData(e, attempted));
@@ -569,7 +567,7 @@ public final class Payloads {
 
     /**
      * Refuses a required field that is absent or {@code null}, in declaration
-     * order, as the assistant surface refuses it (DEC-0043 R17): JSON
+     * order, as the assistant surface refuses it: JSON
      * {@code null} means the argument was not sent, and a body record cannot
      * tell the two apart anyway.
      */
@@ -616,7 +614,7 @@ public final class Payloads {
      * one, which is the failure a caller cannot see and cannot ask about. It is
      * {@code ARGUMENT_UNKNOWN} and not {@code PREDICATE_UNKNOWN}: this service
      * declares no filter fields per scope, so a name it does not know is an
-     * argument the call does not have, decidable without a scope (DEC-0042).
+     * argument the call does not have, decidable without a scope.
      */
     private static final List<String> QUERY_ARGUMENTS = List.of(AssistantVerb.Names.TYPE,
         AssistantVerb.Names.TEXT, AssistantVerb.Names.TAG, PageCursor.AFTER,
@@ -671,7 +669,7 @@ public final class Payloads {
      *
      * <p>{@code ARGUMENT_INVALID} rather than {@code SORT_UNDECLARED}: the
      * two directions are a fixed value set of the argument, not an order a
-     * scope declares (ADR-0049).
+     * scope declares.
      */
     private static SortKey.Direction directionOf(@Nullable String asked) {
         if (asked == null || asked.isBlank()) {
@@ -709,7 +707,7 @@ public final class Payloads {
 
     /**
      * The token of a tag call, refused as missing where the body carried
-     * none: JSON {@code null} means the argument was not sent (DEC-0043 R17).
+     * none: JSON {@code null} means the argument was not sent.
      */
     public static String tagOf(AssistantVerb verb, @Nullable TagRequestPayload request) {
         @Nullable String tag = request == null ? null : request.tag();
@@ -722,7 +720,7 @@ public final class Payloads {
     /**
      * {@code fields} is required by both writing verbs, so its absence and a
      * {@code null} are both {@code ARGUMENT_MISSING}, as on the assistant
-     * surface (DEC-0043 R17). An empty object is something else: an update
+     * surface. An empty object is something else: an update
      * that names nothing to change.
      */
     private static EntryFieldsPayload requireFields(@Nullable EntryFieldsPayload fields) {

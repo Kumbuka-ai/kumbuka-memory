@@ -87,7 +87,7 @@ class ScopeRightsIT {
             .isEqualTo(200);
         assertThat(read.jsonPath().getList("next.call", String.class))
             .as("and the answer offers only what this caller may actually do — a listed "
-                + "call that is then refused is exactly what DEC-0040 forbids")
+                + "call that is then refused is exactly what the wire form forbids")
             .containsExactly("read memory://" + OPEN + "/decision/storage-engine");
 
         String token = read.jsonPath().getString("conflict_token");
