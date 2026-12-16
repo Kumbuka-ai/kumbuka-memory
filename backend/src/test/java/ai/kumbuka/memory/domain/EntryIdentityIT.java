@@ -84,7 +84,7 @@ class EntryIdentityIT {
                 assertThat(orm.find(logicalId, 2))
                     .as("and another version of the same entry is a different entry — if "
                         + "the version were ignored in the comparison, a copy-on-write "
-                        + "edition would silently overwrite its own history")
+                        + "implementation would silently overwrite its own history")
                     .isNull();
             }
         }

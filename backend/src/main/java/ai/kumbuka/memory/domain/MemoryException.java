@@ -22,13 +22,13 @@ import java.util.Map;
  *
  * <p>The message is for a human and names the specifics; the reason is for a
  * caller and is stable. Everything machine-readable travels in {@link #data()}
- * and reaches the wire under {@code data}, which is where DEC-0042 puts it.
+ * and reaches the wire under {@code data}, which is where the refusal envelope puts it.
  *
  * <h2>The message says what to do</h2>
  *
  * Not a convention of this class but a rule of the surface: a refusal names
  * the remedy where there is one, and names the complete address wherever there
- * is one to name (DEC-0040). A message that only states the rule sends the
+ * is one to name. A message that only states the rule sends the
  * reader back to work out what it was talking about.
  */
 public class MemoryException extends RuntimeException {
@@ -147,13 +147,13 @@ public class MemoryException extends RuntimeException {
 
     /**
      * The key under which a refusal names what caused it. For a refusal of an
-     * argument that is the argument's name, never its value (DEC-0042).
+     * argument that is the argument's name, never its value.
      */
     public static final String OFFENDERS = "offenders";
 
     /**
      * The key under which a refusal of an undeclared name lists the names the
-     * call declares instead (DEC-0042, DEC-0043 R19). The name that arrived is
+     * call declares instead. The name that arrived is
      * the caller's input and is never repeated.
      */
     public static final String ACCEPTS = "accepts";
@@ -168,7 +168,7 @@ public class MemoryException extends RuntimeException {
      * A refusal and nothing more. The exception's message is the reason's
      * name: a refusal carries no sentence of its own, because every text a
      * caller reads is worded from the reason catalogue's bundles
-     * (code-conventions/service-construction.md, DEC-0043 R18).
+     * (the service construction conventions).
      */
     public MemoryException(Reason reason) {
         this(reason, Map.of());
@@ -196,7 +196,7 @@ public class MemoryException extends RuntimeException {
     /**
      * A refusal of a value outside a fixed set, naming the argument and listing
      * the values the set holds under {@link #ACCEPTS}: the declared ones, never
-     * the one that arrived (DEC-0043 R19).
+     * the one that arrived.
      */
     public static MemoryException offending(Reason reason, List<String> offenders,
                                             List<String> accepts) {

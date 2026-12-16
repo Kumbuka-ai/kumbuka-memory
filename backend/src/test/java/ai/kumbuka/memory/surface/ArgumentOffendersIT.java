@@ -28,7 +28,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Two refusals of a call's arguments that named the wrong thing, on the
- * generic surface and on the service's own MCP adapter (DEC-0042).
+ * generic surface and on the service's own MCP adapter.
  *
  * <h2>A type that is not one</h2>
  *
@@ -95,7 +95,7 @@ class ArgumentOffendersIT {
             .body(Map.of("types", List.of("decision", MARK)))
             .post(API + "/" + SCOPE + ":digest");
         // By its position, as the argument's path: which of several values was
-        // wrong is what the caller needs, and the value is its own (DEC-0043 R19).
+        // wrong is what the caller needs, and the value is its own.
         assertRest(rest, 422, "TYPE_UNKNOWN", List.of("types[1]"));
 
         assertMcp(Mcp.call("memory_digest", Mcp.args("scope", SCOPE,
@@ -108,7 +108,7 @@ class ArgumentOffendersIT {
 
     /**
      * Answered with the names the read declares and never with those that
-     * arrived (DEC-0043 R19): on the generic surface a read takes no
+     * arrived: on the generic surface a read takes no
      * parameter, so {@code accepts} is empty, and on the assistant surface it
      * lists {@code address}. The names sent are repeated nowhere.
      */

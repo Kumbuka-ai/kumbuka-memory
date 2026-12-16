@@ -251,7 +251,7 @@ public class DigestService {
                 EntryType.acceptedNames());
         }
         // Named by position, as the argument's path, and never by the value
-        // sent (DEC-0043 R19): which of several values was wrong is what the
+        // sent: which of several values was wrong is what the
         // caller needs, and the value is its own input.
         List<String> unknown = new java.util.ArrayList<>();
         for (int at = 0; at < asked.size(); at++) {

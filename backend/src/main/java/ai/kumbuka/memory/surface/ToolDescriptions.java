@@ -12,8 +12,7 @@ import io.quarkus.qute.i18n.MessageBundle;
 
 /**
  * The description of each call, as the tool list and the declaration carry
- * it. The texts are in {@code messages/tool.properties}, phrased positively
- * (DEC-0043 R21).
+ * it. The texts are in {@code messages/tool.properties}, phrased positively.
  */
 @MessageBundle("tool")
 public interface ToolDescriptions {

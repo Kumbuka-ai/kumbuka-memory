@@ -149,7 +149,7 @@ class ConflictTokenPrecisionIT {
      * The refusal's token is the stored one too.
      *
      * <p>A stale-token refusal carries the current token so the caller can
-     * re-form its write from the refusal (DEC-0041). If that token were the
+     * re-form its write from the refusal. If that token were the
      * in-memory value rather than the stored one, the re-formed write would
      * be refused as well and the caller would have no way out at all.
      */

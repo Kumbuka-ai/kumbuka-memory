@@ -40,7 +40,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * after A's last key and moment, measured end to end through the router. No
  * content of A reached B — row-level security holds — but an entry of B that
  * sorts before A's position was skipped without a sign, and the binding the
- * cursor promises was not there. ADR-0049: the cursor encodes the scope by its
+ * cursor promises was not there. The rule: the cursor encodes the scope by its
  * technical identity.
  *
  * <h2>Why one service plays both tenants</h2>

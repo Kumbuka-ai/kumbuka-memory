@@ -25,7 +25,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * A real start of the application, refused because the refusal catalogue
- * leaves out a code the service answers with (C8.5, DEC-0043).
+ * leaves out a code the service answers with.
  *
  * <p>The application is started whole — database, migrations, every other
  * start check — with one difference: the catalogue the start is checked
@@ -62,8 +62,8 @@ class CatalogueStartIT {
             .as("a code the service answers with is not in the catalogue, so the "
                 + "application does not start. It said:%n%s", said)
             .isNotZero();
-        // The line names the problem by its constant and carries no free text
-        // (DEC-0051): which code is left out stays in the exception.
+        // The line names the problem by its constant and carries no free text:
+        // which code is left out stays in the exception.
         assertThat(said)
             .as("and it names the problem, so that this failure is told apart from any "
                 + "other a start can have")

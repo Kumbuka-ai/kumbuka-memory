@@ -11,7 +11,7 @@ import ai.kumbuka.memory.domain.MemoryException;
 
 /**
  * The catalogue of every code this service refuses with, and the HTTP status
- * each one answers (C8.5, DEC-0043 R12).
+ * each one answers.
  *
  * <p><strong>A code not in this enum cannot reach a caller.</strong> Each
  * constant has its message and its remedy in the bundles {@link RefusalMessages}
@@ -24,7 +24,7 @@ import ai.kumbuka.memory.domain.MemoryException;
  * {@code of} methods, each one switch without a default: a reason added to the
  * domain or to the transport is a compile error here rather than a refusal
  * that escapes as an unexpected failure. The domain's not-found class
- * collapses into {@link #NOT_FOUND} there, once, for both surfaces (DEC-0042).
+ * collapses into {@link #NOT_FOUND} there, once, for both surfaces.
  *
  * <p>The status is fixed at the code and decided nowhere else. The codes and
  * statuses of the shared table of C8.7 are those of every service; the others
@@ -46,7 +46,7 @@ public enum RefusalCode {
     HEADER_INVALID(400),
     /** A name the call does not declare, at any level (C7.8). */
     ARGUMENT_UNKNOWN(400),
-    /** A mandatory argument left out or sent as null (DEC-0043 R17). */
+    /** A mandatory argument left out or sent as null. */
     ARGUMENT_MISSING(400),
     /** A value outside its declared form. */
     ARGUMENT_INVALID(400),
@@ -84,7 +84,7 @@ public enum RefusalCode {
 
     // --- nothing there, or nothing this caller may know is there ---------------
 
-    /** Absent, invisible and unroutable alike, with no data (DEC-0042, C8.4). */
+    /** Absent, invisible and unroutable alike, with no data. */
     NOT_FOUND(404),
 
     // --- the state of the scope or of the address ------------------------------
@@ -119,7 +119,7 @@ public enum RefusalCode {
 
     /** The session settings the read contract needs were not bound. */
     SESSION_NOT_BOUND(500),
-    /** A defect of the service (C8.3, DEC-0043 R13). */
+    /** A defect of the service. */
     UNEXPECTED_FAILURE(500);
 
     private final int status;
@@ -143,7 +143,7 @@ public enum RefusalCode {
         return switch (reason) {
             // Two facts in the domain, one code on the wire: a caller able to
             // tell an empty address from a scope it may not enter could map
-            // what it may not see (DEC-0042).
+            // what it may not see.
             case ENTRY_ABSENT, SCOPE_UNRESOLVED -> NOT_FOUND;
             case SCOPE_LOCKED -> SCOPE_LOCKED;
             case SCOPE_READ_ONLY -> SCOPE_READ_ONLY;

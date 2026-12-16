@@ -47,7 +47,7 @@ exceptions:
     target: memory.updated_at default
     reason: The default of V1 stamps no token the service hands out; Memory sets updated_at from the injected clock on every insert and every change and writes it with each row, so the default is never read. Dropping it is a change of an existing column (ALTER COLUMN ... DROP DEFAULT), which the additive migration line of this service does not admit in this change; it is reported for a decision.
 
-  # --- The permission check (ADR-0053).
+  # --- The permission check.
   - guard: PermissionConformanceProbe
     target: MemoryService.readByLogicalId scope
     reason: The technical address names no scope, so the method checks memory.entry.read on the tenant and reads the entry through MemoryService.read, which checks the same permission against the scope the entry stands in; the scope is checked, once the row names it.
@@ -192,7 +192,7 @@ settings:
     elsewhere: IDEMPOTENCY_KEY_REUSED=contract/IdempotencyIT.java, UNEXPECTED_FAILURE=contract/UnexpectedFailureIT.java, ACTOR_UNKNOWN=surface/CallerActorTest.java, SESSION_NOT_BOUND=platform/ScopeDirectoryIT.java
   # The gates are the two domain services every verb passes through; the
   # catalogue and the roles are the rows of the platform's permission
-  # catalogue that carry a permission of memory. The community edition maps
+  # catalogue that carry a permission of memory. This service maps
   # roles to permissions in platform.SystemRoles.
   PermissionConformanceProbe:
     gates: domain.MemoryService, domain.DigestService

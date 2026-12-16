@@ -51,7 +51,7 @@ class RefusalCatalogueTest {
     @Test
     void the_collapsed_reasons_are_answered_with_the_one_not_found() {
         assertThat(RefusalCode.of(MemoryException.Reason.ENTRY_ABSENT))
-            .as("an address with nothing behind it is answered as NOT_FOUND (DEC-0042)")
+            .as("an address with nothing behind it is answered as NOT_FOUND")
             .isEqualTo(RefusalCode.NOT_FOUND);
         assertThat(RefusalCode.of(MemoryException.Reason.SCOPE_UNRESOLVED))
             .as("and so is a scope this caller may not enter, so the two cannot be told "

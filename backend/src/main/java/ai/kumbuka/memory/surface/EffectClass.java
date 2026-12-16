@@ -9,12 +9,10 @@ package ai.kumbuka.memory.surface;
 
 /**
  * The platform's closed set of effect classes, as the declaration names a
- * verb's (ADR-0039).
+ * verb's.
  *
- * <p>The names are the router's, character for character
- * ({@code router/src/main/java/ai/kumbuka/router/verb/VerbCatalog.java},
- * {@code VerbCatalog.EffectClass}, {@code Kumbuka-ai/platform} at
- * {@code origin/main}, read 2026-10-15), so that the router reads a declared
+ * <p>The names are the platform router's, character for character
+ * ({@code VerbCatalog.EffectClass}), so that the router reads a declared
  * class without a mapping of its own. The set is closed there: a class the
  * router does not know is a load error of the verb. It is held whole here,
  * including the classes this service declares no verb with, so that a later

@@ -31,10 +31,9 @@ import java.util.regex.Pattern;
  * thing it checks can only ever agree with it.
  *
  * <p>The copy is kept in the test tree, and no test compares it with the
- * specification. {@code assistant-surface.md} was taken from the concept of
- * the assistant surface in platform-specs at {@code d90b419} and has been
- * carried forward here with the surface since, so it is ahead of the concept
- * there. The shared code table of C8.7 is no longer copied here: the
+ * specification. {@code assistant-surface.md} was taken from the platform's
+ * concept of the assistant surface and has been carried forward here with the
+ * surface since, so it is ahead of that concept. The shared code table of C8.7 is no longer copied here: the
  * conformance kit holds it once and {@code SharedCodeTableProbe} measures the
  * service against it. The comparison with the specification comes with the
  * export of the contract reports. Each parser below refuses to return nothing: a probe over an empty

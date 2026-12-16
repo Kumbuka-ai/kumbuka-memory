@@ -15,9 +15,8 @@ repository root for the full licence text.
 # The memory service's assistant surface
 
 This document is the verb contract of the memory service for its assistant-facing surface (MCP),
-on the service's own adapter. It is written against the service as measured on 2026-10-06 and
-serves REQ-0084; its answer and refusal shapes follow DEC-0040, DEC-0041 and DEC-0042, and its
-rules DEC-0043. The tool descriptions in section 5, the message patterns in section 4.4 and the
+on the service's own adapter. Its answer and refusal shapes follow the platform's wire form and
+refusal rules. The tool descriptions in section 5, the message patterns in section 4.4 and the
 table in section 6 are normative text: the conformance probes of the service take their expected
 values from this document, never from the code.
 
@@ -70,13 +69,13 @@ write permission may use it on every entry it may see in a scope it may address.
 
 ## 3. The answer
 
-Every answer about one entry has this shape (DEC-0040):
+Every answer about one entry has this shape:
 
 ```
 {
-  "address": "memory://kumbuka/convention/branch-names",
+  "address": "memory://example/convention/branch-names",
   "fields": {
-    "scope": "kumbuka", "key": "convention.branch-names", "type": "convention",
+    "scope": "example", "key": "convention.branch-names", "type": "convention",
     "content": "...", "reference": null, "state": "...", "private": false,
     "created_at": "...", "updated_at": "...", "tags": ["component:memory"]
   },
@@ -105,7 +104,7 @@ its declaration states.
 included, and is an empty list where it carries none.
 
 A **listing** (`memory_query`) carries `objects`, each in the shape above, and beside them
-`next_cursor` and `unaddressable`; it does not repeat the page size it was asked in (ADR-0049).
+`next_cursor` and `unaddressable`; it does not repeat the page size it was asked in.
 `next_cursor` is the one continuation: present, it is what `after` takes for the next page; absent,
 the page is the last. It is bound to the scope -- by its technical identity, so a scope of the same
 name in another estate is another scope --, the selector, the type, text and tag, the sort and the
@@ -142,15 +141,15 @@ what it carries.
 ```
 
 `data.attempted` is present on every refusal. A refusal of a call's arguments, on every call, also
-carries `data.offenders`, naming the arguments and never their values (DEC-0042): `type` for a type
+carries `data.offenders`, naming the arguments and never their values: `type` for a type
 `memory_create` or `memory_query` was sent, and for those of `memory_digest` the position of each
-wrong one as the argument's path, such as `types[1]` (DEC-0043 R19). A refusal of a name the call
+wrong one as the argument's path, such as `types[1]`. A refusal of a name the call
 does not declare carries `data.accepts` instead, the names the call declares at that level, and
-never the name that arrived (DEC-0043 R19); a refusal of a value outside a fixed set -- a type, an
+never the name that arrived; a refusal of a value outside a fixed set -- a type, an
 order, a direction -- lists the declared values under `data.accepts` beside `data.offenders`. `data.state` and
 `data.next` are present where the refusal concerns an entry this caller may see. A refusal of a
 stale conflict token additionally carries the entry as this caller's own read would answer it
-(DEC-0041).
+.
 
 ### 4.2 Rules for every message
 
@@ -161,16 +160,16 @@ stale conflict token additionally carries the entry as this caller's own read wo
   `<create>`, `<read>`, `<update>`, `<query>`, `<digest>`, and the surface fills in its own call for
   that step.
 - It repeats no value the caller sent -- no address, scope, key, selector, type, cursor, page size
-  or argument value -- and neither does any member of `data` (DEC-0042). It names the argument and
+  or argument value -- and neither does any member of `data`. It names the argument and
   the form that argument takes. A refusal is written to logs, a value can be content, and the
   caller holds what it sent.
 - It gives the specific reason in one sentence.
 - It ends with the remedy: the act the caller performs next, stated as what to do and never as
-  what to avoid (DEC-0042). The remedy is the last column of the table below; `data.next` lists the
+  what to avoid. The remedy is the last column of the table below; `data.next` lists the
   calls it names.
 - It never repeats the content of an entry, and it never repeats the value of a reference.
 - Its message and its remedy are texts of the service's message bundles, and a placeholder in
-  them takes only a call, an argument, a position or a bound the declaration builds (DEC-0043 R18).
+  them takes only a call, an argument, a position or a bound the declaration builds.
 - It is built from the pattern alone. A sentence produced inside the service never reaches the
   caller, in whole or in part.
 
@@ -185,7 +184,7 @@ nothing is addressed here. Check the address, and that you are a member of the s
 
 which is the one the service answers on its generic surface, and no `data` at all (C8.4). Reason,
 message and the way the refusal is transported are identical, byte for byte, whichever of the three
-is the cause (DEC-0042).
+is the cause.
 
 ### 4.4 Refusals of this surface
 
@@ -239,7 +238,7 @@ reason in its catalogue.
 ## 5. The verbs
 
 Each entry gives the tool name, its description (normative), its arguments and who may call it.
-Arguments follow DEC-0040: those that choose the target and the transport artefacts are top-level;
+Arguments follow the platform's wire form: those that choose the target and the transport artefacts are top-level;
 everything the call writes is under `fields`.
 
 **`memory_create`**
@@ -344,13 +343,13 @@ and a listed call that is then refused is what the rule forbids.
   reference, the call, and the class names of the failure and of its causes (C8.3). It never
   receives a message of the failure or of any cause, a stack frame, or the failure itself: a
   database names the row it rejected, and that row holds the content.
-- No change to the generic surface beyond what DEC-0042 binds on both surfaces: the code and the
+- No change to the generic surface beyond what the platform's refusal rules bind on both surfaces: the code and the
   status of a refusal of a call's arguments, `offenders` naming arguments and never values, and no
   value the caller sent in any member of `data`.
 
 ## 8. Open points and recorded departures
 
-- **The generic surface words its refusals from the patterns of section 4.4** (DEC-0043 R18), as
+- **The generic surface words its refusals from the patterns of section 4.4**, as
   this surface does, and repeats no value the caller sent in its message or in any member of
   `data`. Its refusals carry `attempted`, naming the call as the generic surface names it
   (`update`, C6.2), wherever the call is known, and no `next`. A refusal of the transport -- a body
@@ -358,7 +357,7 @@ and a listed call that is then refused is what the rule forbids.
   not carry -- is worded from a pattern that names no call; a verb or a method not carried is
   `VERB_NOT_CARRIED` 405 with `Allow` and the verbs carried at the address under `data.accepts`
   (C3.3), and so is the framework's own 405, while a route nobody serves is `NOT_FOUND` (C8.3). A required argument
-  absent or sent as `null` under `fields` is `ARGUMENT_MISSING` (400), as here (DEC-0043 R17). Its
+  absent or sent as `null` under `fields` is `ARGUMENT_MISSING` (400), as here. Its
   listing answers an undeclared argument as `ARGUMENT_UNKNOWN` (400), as this surface does, and so
   does an address that names one entry when it is sent a parameter, listing the parameters it
   accepts in `accepts`.
@@ -370,15 +369,14 @@ and a listed call that is then refused is what the rule forbids.
   second one, is refused as `HEADER_INVALID` with 400 and no `data`, after authentication and
   before anything else is read (C14.5): the header is not an argument, and whether its value is
   one it takes is decidable without a route, a scope or a body.
-- **The code for a write to an occupied address is not decided platform-wide** (DEC-0042, "What
-  this does not settle"). This contract declares the code the service answers today,
+- **The code for a write to an occupied address is not decided platform-wide**. This contract declares the code the service answers today,
   `ADDRESS_OCCUPIED`.
 - **A reference is removed by sending it as the empty text** on `memory_update`, on this surface
   and on the generic one alike. `null` is absence and leaves the reference as it is
   (C7.4); the empty text is the removal's own form.
 - **The selector may carry an underscore and the key may not**, so a selector with an underscore
   never yields a key the service stores.
-- **No edition of the open core keeps the address on withdrawal.** The last row of the table in
+- **No withdrawal of this service keeps the address on withdrawal.** The last row of the table in
   section 6 is declared and cannot be observed there.
 - **The router's catalogue is not yet taken from this declaration.** Until it is, the descriptions
   on the two paths differ, and the router's `memory_query` does not carry the four narrowing
@@ -398,10 +396,10 @@ and a listed call that is then refused is what the rule forbids.
   router names.
 - **Whether the key or the address of an entry may stand in a log line is not decided.**
 - **A stale conflict token is the one refusal that carries an address the caller sent.** It
-  carries the entry as this caller's own read would answer it (DEC-0041), and a read answers with
-  the entry's address. DEC-0042 says no member of `data` repeats a value the caller supplied; the
-  two are not yet reconciled, and the entry is carried as DEC-0041 requires.
+  carries the entry as this caller's own read would answer it, and a read answers with
+  the entry's address. The platform's refusal rules say no member of `data` repeats a value the
+  caller supplied; the two are not yet reconciled, and the entry is carried as a read answers it.
 - **The `does` of a next step on this surface describes the call rather than instructing it.**
-  DEC-0042 asks for the description of every next step as the act to perform. These texts are the
+  The platform's refusal rules ask for the description of every next step as the act to perform. These texts are the
   calls' own declarations, and rewording them belongs to the decision on how the tool descriptions
   are worded and kept; the generic surface's `next` already states its steps as instructions.

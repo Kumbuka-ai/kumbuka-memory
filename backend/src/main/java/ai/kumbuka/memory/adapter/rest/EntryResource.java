@@ -55,7 +55,7 @@ import java.util.UUID;
  *
  * <h2>This is a front door, not an inner leg</h2>
  *
- * The community edition has no facade and addresses the services directly, so
+ * Without the router, a caller addresses this service directly, so
  * this surface is the published contract of a copyleft-licensed product from
  * its first day. That is the reason for the strictness about form and closure:
  * a route added here casually is a route somebody depends on.
@@ -85,7 +85,7 @@ import java.util.UUID;
  * REST conventions are followed in how a verb is expressed and not in what is
  * offered: what the verb set lacks is not offered even where the convention
  * expects it. There is no DELETE on an entry — a withdrawal is an act of this
- * service with an edition-dependent effect, not the removal of a resource —
+ * service with an implementation-dependent effect, not the removal of a resource —
  * and a verb addressed at the wrong depth answers 405 rather than being routed
  * somewhere plausible.
  *
@@ -318,7 +318,7 @@ public class EntryResource {
         // 'POST /api/<scope>/<selector>/<id>:withdraw', ':tag_attach' and
         // ':tag_detach'. Reading it is a GET and changing it is a PATCH; there
         // is no DELETE, because a withdrawal is an act of this service whose
-        // effect the edition decides and not the removal of a resource.
+        // effect the withdrawal implementation decides and not the removal of a resource.
         CustomMethod.Split at = verbAt(segment, CustomMethod.Depth.ITEM);
 
         return switch (at.known()) {
@@ -441,10 +441,10 @@ public class EntryResource {
      * Refuses every query parameter on an address that names one entry.
      *
      * <p>{@code ARGUMENT_UNKNOWN} with 400, as for any argument a verb does not
-     * declare (DEC-0042): {@code read} declares none, and that is decidable
+     * declare: {@code read} declares none, and that is decidable
      * from the verb alone, without a scope. {@code accepts} lists the names
      * the read takes as parameters, which are none; the names sent are the
-     * caller's input and are repeated nowhere (DEC-0043 R19).
+     * caller's input and are repeated nowhere.
      */
     private static void refuseParametersOnAnItem(UriInfo uri) {
         if (!uri.getQueryParameters().isEmpty()) {
@@ -478,7 +478,7 @@ public class EntryResource {
      * The body of an {@code update}, read closed: a name the call does not
      * declare, beside {@code fields} or inside it, is refused by name as
      * {@code ARGUMENT_UNKNOWN} with what that level accepts, never read and
-     * dropped (DEC-0042). Decidable from the call alone, so it falls
+     * dropped. Decidable from the call alone, so it falls
      * before the scope is resolved (C1.3). The names fixed for the life of an
      * entry stay readable here, and are refused as such once the scope is
      * resolved.
@@ -507,7 +507,7 @@ public class EntryResource {
     /**
      * The body of a tag call, read closed: a name beside {@code tag} is
      * refused by name as {@code ARGUMENT_UNKNOWN}, listing {@code tag}, never
-     * read and dropped (DEC-0042).
+     * read and dropped.
      */
     private Optional<Payloads.TagRequestPayload> readTag(@Nullable String body,
                                                          AssistantVerb verb) {

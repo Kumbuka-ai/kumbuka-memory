@@ -133,9 +133,9 @@ class DigestPreferenceIT {
 
         assertThat(digest.statusCode())
             .as("this is the defect V5 closes: before it, a tenant with no row of its "
-                + "own was answered 500 'no digest selection is stored' — and after the "
-                + "production window of sprint 189 that is a session that starts with "
-                + "no memory at all")
+                + "own was answered 500 'no digest selection is stored' — and when an "
+                + "assistant loads its memory through digest, that is a session that "
+                + "starts with no memory at all")
             .isEqualTo(200);
         assertThat(selectedTypes(digest))
             .as("and what came back is the platform row specifically, not merely a row")

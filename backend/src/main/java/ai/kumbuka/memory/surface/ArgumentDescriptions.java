@@ -12,9 +12,9 @@ import io.quarkus.qute.i18n.MessageBundle;
 
 /**
  * What each argument is, as the input schema and the declaration describe it.
- * The texts are in {@code messages/argument.properties}, phrased positively
- * (DEC-0043 R21). Every optional argument names its default and states that
- * {@code null} does the same as leaving it out (DEC-0043 R17).
+ * The texts are in {@code messages/argument.properties}, phrased positively.
+ * Every optional argument names its default and states that
+ * {@code null} does the same as leaving it out.
  */
 @MessageBundle("argument")
 public interface ArgumentDescriptions {

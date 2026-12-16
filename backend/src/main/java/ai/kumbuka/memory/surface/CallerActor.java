@@ -16,7 +16,7 @@ import jakarta.inject.Inject;
 /**
  * Derives the acting identity from the validated token, and from nothing else.
  *
- * <p>ADR-0034: every recipient validates the token itself and derives the
+ * <p>Every recipient validates the token itself and derives the
  * acting identity from its own validated security identity, never from a field
  * of the call. A surface that accepted an author would let a caller sign
  * somebody else's name to an entry — and in this service the author is not

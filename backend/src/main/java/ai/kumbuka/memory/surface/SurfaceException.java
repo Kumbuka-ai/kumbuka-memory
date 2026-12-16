@@ -35,7 +35,7 @@ import java.util.Optional;
  *
  * <p>The envelope is the same one. {@code { reason, message }} with anything
  * machine-readable under {@code data} holds for every refusal on this surface,
- * whichever half produced it (DEC-0042).
+ * whichever half produced it.
  */
 public class SurfaceException extends RuntimeException {
 
@@ -85,7 +85,7 @@ public class SurfaceException extends RuntimeException {
     /**
      * A refusal of the transport and nothing more: it carries no sentence of
      * its own, and its message is the reason's name. What a caller reads is
-     * worded from the refusal catalogue's bundles (DEC-0043 R18).
+     * worded from the refusal catalogue's bundles.
      */
     public SurfaceException(Reason reason) {
         this(reason, null, List.of());
@@ -118,7 +118,7 @@ public class SurfaceException extends RuntimeException {
 
     /**
      * An argument the call does not declare, answered with the names it does
-     * declare and never with the one that arrived (DEC-0043 R19): that name is
+     * declare and never with the one that arrived: that name is
      * the caller's input, and the caller still holds it.
      *
      * @param declared the names the caller could have written at that level,
@@ -128,7 +128,7 @@ public class SurfaceException extends RuntimeException {
         return new SurfaceException(Reason.ARGUMENT_UNKNOWN, null, List.of(), null, null, declared);
     }
 
-    /** A required argument absent or sent as {@code null} (DEC-0043 R17). */
+    /** A required argument absent or sent as {@code null}. */
     public static SurfaceException missing(ArgumentName name) {
         return new SurfaceException(Reason.ARGUMENT_MISSING, null, List.of(), name,
             ArgumentPath.of(name), List.of());
@@ -136,7 +136,7 @@ public class SurfaceException extends RuntimeException {
 
     /**
      * A value not of the declared kind, named by its position and never by the
-     * value sent: a refusal is logged, and a value can be content (DEC-0042).
+     * value sent: a refusal is logged, and a value can be content.
      */
     public static SurfaceException invalid(ArgumentPath path) {
         return new SurfaceException(Reason.ARGUMENT_INVALID, null, List.of(), null, path, List.of());

@@ -60,11 +60,11 @@ public record PageRequest(@Nullable String after, SortKey sort, SortKey.Directio
      * The one refusal of a page size, whatever was wrong with it.
      *
      * <p>Out of range, not a number, not a whole one: each is
-     * {@code PAGE_SIZE_REJECTED} (ADR-0049), and it names the argument rather
+     * {@code PAGE_SIZE_REJECTED}, and it names the argument rather
      * than the value. Built here so that every path that judges a page size —
      * the range above, the parse of a query parameter, the kind of an
      * assistant's argument — refuses it with the same reason and the same
-     * offender, and none of them repeats the value sent (DEC-0042).
+     * offender, and none of them repeats the value sent.
      */
     public static MemoryException pageSizeRejected() {
         return MemoryException.offending(MemoryException.Reason.PAGE_SIZE_REJECTED,

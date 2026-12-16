@@ -32,8 +32,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * The conflict token is the entry's {@code updated_at} at microsecond
  * precision, written by the application from the injected clock as {@code
  * max(now, previous + 1 µs)} on every write that changes the entry, including
- * the one that lays it down, and left as it is by a write that changes nothing
- * (C10.1, C20.1, DEC-0041).
+ * the one that lays it down, and left as it is by a write that changes nothing.
  *
  * <p>The clock is the test's: {@link SettableClock} holds one instant, so two
  * writes fall into the same microsecond by construction and the expected

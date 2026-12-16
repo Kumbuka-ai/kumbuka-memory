@@ -19,7 +19,7 @@ import jakarta.ws.rs.core.Response;
 import java.util.Map;
 
 /**
- * The service's declaration (C5.1, ADR-0039), at the first literal path of
+ * The service's declaration, at the first literal path of
  * the REST surface (C3.2), with its version as the {@code ETag}, so that a
  * reader can ask whether it changed without reading it. The one path that
  * serves it; {@code /api} itself carries no route.

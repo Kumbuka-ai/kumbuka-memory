@@ -28,7 +28,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * The paging refusals of {@code query}, one condition per code, on both
- * surfaces (ADR-0049, DEC-0042).
+ * surfaces.
  *
  * <h2>What is held, case by case</h2>
  *
@@ -77,7 +77,7 @@ class QueryRefusalAlignmentIT {
     @Test
     void an_unknown_argument_is_argument_unknown_on_both_surfaces() {
         // Answered with the declared names under accepts, and never with the
-        // name that arrived (DEC-0043 R19). On the generic surface the scope
+        // name that arrived. On the generic surface the scope
         // and the selector are the path, so the query parameters it accepts
         // are the seven beside them, the tag filter of V11 among them.
         Response rest = call().get(API + "/" + SCOPE + "?limit=5&cursor=x&foo=1");
@@ -187,7 +187,7 @@ class QueryRefusalAlignmentIT {
         assertThat(answer.jsonPath().getString("reason")).as("%s", answer.asString())
             .isEqualTo(reason);
         assertThat(answer.jsonPath().getList("data.offenders", String.class))
-            .as("the arguments, never their values (DEC-0042) — %s", answer.asString())
+            .as("the arguments, never their values — %s", answer.asString())
             .isEqualTo(offenders);
     }
 
@@ -196,7 +196,7 @@ class QueryRefusalAlignmentIT {
         assertThat(answer.reason()).as("%s", answer).isEqualTo(reason);
         Map<String, Object> data = answer.map("data");
         assertThat(data.get("offenders"))
-            .as("the arguments, never their values (DEC-0042) — %s", answer)
+            .as("the arguments, never their values — %s", answer)
             .isEqualTo(offenders);
         assertThat(data.get("attempted"))
             .as("attempted stays where it stood")

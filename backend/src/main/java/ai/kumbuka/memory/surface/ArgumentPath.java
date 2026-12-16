@@ -14,7 +14,7 @@ package ai.kumbuka.memory.surface;
  * <p>One of the five types a placeholder of a message bundle may take
  * (code-conventions/service-construction.md). Where a caller needs to know
  * which of several values was wrong, a text names the position and never the
- * value (DEC-0043 R19). A path is made of declared names and of positions the
+ * value. A path is made of declared names and of positions the
  * service counted itself, so nothing the caller wrote can stand in one.
  */
 public final class ArgumentPath {

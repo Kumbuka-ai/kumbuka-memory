@@ -67,7 +67,7 @@ import java.util.regex.Pattern;
  *       scope.</li>
  *   <li><b>Visibility of the entry</b> — a private entry belongs to its author
  *       and is the single not-found for anybody else. Decided BEFORE the
- *       conflict token (DEC-0041), so that a token refusal can never tell a
+ *       conflict token, so that a token refusal can never tell a
  *       caller that something exists.</li>
  *   <li><b>The conflict token</b> — missing, or no longer the current one.</li>
  *   <li><b>The values</b> — type, content, reference.</li>
@@ -144,7 +144,7 @@ public class MemoryService {
      * <p>Under an idempotency key (C10.4) a repeat by the same caller in the
      * same scope with the same values lays down nothing and answers the entry
      * the first call laid down, as it stands now. Where that entry is gone —
-     * withdrawn, and in this edition destroyed — or the key comes with other
+     * withdrawn, and in this service destroyed — or the key comes with other
      * values, the repeat is refused with {@code IDEMPOTENCY_KEY_REUSED}: a
      * withdrawn entry is never laid down again by a retry, because the
      * withdrawal was meant to leave nothing of it (the platform's decision on the idempotency rule).
@@ -282,7 +282,7 @@ public class MemoryService {
      * Changes an entry's content, type or reference.
      *
      * <p>A patch whose values already equal the entry's writes nothing,
-     * allocates no new token and leaves the change time alone (DEC-0041). The
+     * allocates no new token and leaves the change time alone. The
      * answer is the entry as it stands, with the token the caller already had
      * — so a retry that arrives twice is not a second version.
      *
@@ -337,11 +337,11 @@ public class MemoryService {
     // ======================================================================
 
     /**
-     * Takes an entry out of force, by whatever means this edition withdraws.
+     * Takes an entry out of force, by whatever means this service withdraws.
      *
      * <p>The act itself is not decided here. What is decided here is
      * everything around it — that the scope is not locked, that the entry is
-     * this caller's to see, that the token is current — and the edition's
+     * this caller's to see, that the token is current — and the withdrawal
      * implementation is handed an entry that has passed all of it, and a call
      * that held the permission to withdraw.
      *
@@ -365,8 +365,8 @@ public class MemoryService {
 
         // Measured after the act, not inferred from it. What the answer says
         // is open next has to come from what is actually true — a listed call
-        // that is then refused is exactly what DEC-0040 forbids — and whether
-        // an address is free afterwards is the edition's business, not this
+        // that is then refused is exactly what the wire form forbids — and whether
+        // an address is free afterwards is the withdrawal implementation's business, not this
         // method's to predict from an enum constant.
         boolean released = entries
             .findOccupant(resolved.scopeId(), address.key(), resolved.isPrivate(),
@@ -649,7 +649,7 @@ public class MemoryService {
      * The token check, and the refusal that carries the whole entry.
      *
      * <p>A stale token is answered with the entry as this caller's own
-     * {@code read} would answer it (DEC-0041) — the same projection, produced
+     * {@code read} would answer it — the same projection, produced
      * by the same code, so that a caller which lost a race can re-form its
      * write from the refusal instead of reading again.
      */
@@ -673,7 +673,7 @@ public class MemoryService {
     /**
      * An occupied address, named by neither its address nor its key: the
      * caller sent both and holds them, and a refusal repeats no value the
-     * caller sent (DEC-0042).
+     * caller sent.
      */
     private static MemoryException occupied() {
         return new MemoryException(MemoryException.Reason.ADDRESS_OCCUPIED);
@@ -731,7 +731,7 @@ public class MemoryService {
 
     /**
      * A token the entry's scope does not declare, named by the argument and
-     * never by the value (DEC-0042): the vocabulary's not-found.
+     * never by the value: the vocabulary's not-found.
      */
     private static MemoryException tagUndeclared() {
         return MemoryException.offending(MemoryException.Reason.VALUE_UNDECLARED, List.of(TAG));
@@ -768,7 +768,7 @@ public class MemoryService {
      *                        answer names what was withdrawn rather than
      *                        merely confirming
      * @param outcome         whether the row is gone or retired, which is the
-     *                        edition's answer and not this service's
+     *                        withdrawal implementation's answer and not this service's
      * @param addressReleased whether anything still stands at the address,
      *                        read back after the act rather than inferred
      *                        from the outcome
@@ -780,7 +780,7 @@ public class MemoryService {
     /**
      * What a write answers, and the entry it wrote, if it wrote one.
      *
-     * <p>The domain logs nothing (DEC-0051, C4). The one INFO line per
+     * <p>The domain logs nothing. The one INFO line per
      * completed write (C13.3) is written by the verb surface, which called the
      * write, and it names the entry by its technical address — which only the
      * entity carries. So the entity travels back beside the answer, inside the

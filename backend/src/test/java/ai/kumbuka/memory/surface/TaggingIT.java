@@ -37,8 +37,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * contract publishes it ({@code platform.tag_access}): in the probe scope of
  * tenant A {@code component:memory} and {@code release:v1} in force and
  * {@code legacy} withdrawn; in tenant B's scope a {@code component:memory} of
- * its own and {@code beta-only}. Every expectation is written from the order
- * of sprint 210, not read off an answer of the service.
+ * its own and {@code beta-only}. Every expectation is written from the
+ * contract, not read off an answer of the service.
  */
 @QuarkusTest
 @QuarkusTestResource(value = SubstrateDatabaseResource.class, restrictToAnnotatedClass = true)

@@ -25,7 +25,7 @@ import java.util.TreeSet;
 
 /**
  * The service as one declaration: its calls, its reasons, and the next steps
- * an answer offers (ADR-0039), in the shape of contract section 5.
+ * an answer offers, in the shape of contract section 5.
  *
  * <p>Served at {@code GET /api/declaration} and nowhere else, with its version
  * as the {@code ETag}, which is where the router reads it (C5.1).

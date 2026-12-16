@@ -30,8 +30,8 @@ import static ai.kumbuka.memory.contract.Mcp.args;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * JSON {@code null} on an argument means the argument was not sent
- * (DEC-0043 R17): an optional one takes its default, a required one is
+ * JSON {@code null} on an argument means the argument was not sent:
+ * an optional one takes its default, a required one is
  * refused as {@code ARGUMENT_MISSING}, on the assistant surface and on the
  * generic one alike.
  *
@@ -103,7 +103,7 @@ class NullIsAbsentIT {
             }
         }
         assertThat(differing)
-            .as("null and absence are one thing (DEC-0043 R17)")
+            .as("null and absence are one thing")
             .isEmpty();
     }
 
@@ -212,7 +212,7 @@ class NullIsAbsentIT {
             .body(body ? "{\"tags\":null}" : "{}").post(digest));
 
         assertThat(differing)
-            .as("null and absence are one thing on this surface too (DEC-0043 R17)")
+            .as("null and absence are one thing on this surface too")
             .isEmpty();
 
         Response missing = SurfaceFixture.call()

@@ -36,13 +36,13 @@ import java.util.UUID;
  * <h2>What "in force" means, and why every statement says it</h2>
  *
  * The table is shaped for a history it does not yet keep: {@code is_head} and
- * {@code is_deleted} exist so that a later edition can append versions and
- * tombstone rows without a migration. In this edition an edit mutates the head
+ * {@code is_deleted} exist so that a later version can append versions and
+ * tombstone rows without a migration. In this service an edit mutates the head
  * and a withdrawal deletes, so every row is a head and none is deleted — and
  * every statement here still carries both predicates. They are what the two
  * partial unique indexes are defined on, so a statement that omitted them
  * would read rows the uniqueness rule does not cover and would go wrong the
- * first time the edition changes rather than the first time it is run.
+ * first time the withdrawal changes rather than the first time it is run.
  *
  * <h2>The private predicate is here and not above it</h2>
  *
@@ -78,7 +78,7 @@ public class MemoryRepository {
     private static final String SCOPE = "scope";
     private static final String CALLER = "caller";
 
-    /** The rows this edition considers to be in force. */
+    /** The rows this service considers to be in force. */
     private static final String IN_FORCE = "m.isHead = true AND m.isDeleted = false";
 
     /** The character that makes the next one in a {@code LIKE} pattern stand for itself. */
@@ -276,9 +276,9 @@ public class MemoryRepository {
     /**
      * Removes an entry from the table.
      *
-     * <p>Hard, and reachable only through the community edition's withdrawal.
+     * <p>Hard, and reachable only through this service's withdrawal.
      * The repository offers the mechanism; whether a withdrawal uses it is the
-     * edition's decision and lives behind the seam in the domain.
+     * withdrawal implementation's decision and lives behind the seam in the domain.
      */
     @Transactional
     public void delete(Memory entry) {

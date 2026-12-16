@@ -41,7 +41,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Then the rest of the chain runs over it. The three verbs are exercised in
  * the statements they send, under the service role and its grants: the
  * locking read {@code update} and {@code withdraw} take, the update with the
- * channel V8 admits, and the delete of this edition's withdrawal.
+ * channel V8 admits, and the delete of this service's withdrawal.
  *
  * <p>Plain JUnit and a container of its own, as {@code
  * MigrationCallbackWitnessIT}: the application's database is migrated to the

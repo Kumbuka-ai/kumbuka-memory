@@ -18,7 +18,7 @@ import java.util.Set;
  * One entry, as a caller reads it.
  *
  * <p>The shape a verb answers with, and the shape a stale-token refusal
- * carries (DEC-0041): both are produced by the same projection, because a
+ * carries: both are produced by the same projection, because a
  * refusal that showed a different set of fields from the read it tells the
  * caller to repeat would be describing a second object.
  *
@@ -32,7 +32,7 @@ import java.util.Set;
  *
  * <h2>Why the conflict token sits beside the fields and not in them</h2>
  *
- * It guards the write and is not written (DEC-0040). Inside the field map it
+ * It guards the write and is not written. Inside the field map it
  * would be indistinguishable from a value of the entry, and a caller handing
  * the map back would be handing back a field the entry does not have.
  *

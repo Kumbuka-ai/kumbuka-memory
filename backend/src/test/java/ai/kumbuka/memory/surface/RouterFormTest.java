@@ -19,11 +19,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * Every verb is declared in a form the router can carry.
  *
- * <p>The router builds its forms from the pinned declaration alone (ADR-0039)
+ * <p>The router builds its forms from the pinned declaration alone
  * and knows a closed set of answer shapes; a shape outside it stops the
  * router's catalogue from loading. The set is written here by hand, as the
- * router names it for memory ({@code VerbCatalog.ResponseShape},
- * {@code Kumbuka-ai/platform} at main, read 2026-11-12), and never read off
+ * router names it for memory ({@code VerbCatalog.ResponseShape}), and never read off
  * {@link AnswerShape}: a check against the service's own enum would pass
  * whatever the service declared.
  */

@@ -46,7 +46,7 @@ public record Argument(ArgumentName argumentName, String type, boolean required,
     public static final Set<String> SCHEMA_KEYWORDS = Set.of("enum", "default", "minimum",
         "maximum", "items", "minItems");
 
-    /** Where an argument sits (DEC-0040). */
+    /** Where an argument sits. */
     public enum Placement {
 
         /** Chooses the target, or is a transport artefact such as the conflict token. */

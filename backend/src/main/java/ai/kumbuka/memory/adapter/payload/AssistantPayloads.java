@@ -22,7 +22,7 @@ import java.util.Locale;
  *
  * <p>The same shapes the generic surface answers — {@code address},
  * {@code fields}, the conflict token beside them, the next steps beside both
- * (DEC-0040) — with one difference, and it is the reason these are records of
+ * — with one difference, and it is the reason these are records of
  * their own rather than the generic ones: {@code next} names calls of THIS
  * surface. The generic answer offers {@code read memory://…}; an assistant
  * that called that would be calling something this surface does not carry.

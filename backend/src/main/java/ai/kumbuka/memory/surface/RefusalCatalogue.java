@@ -21,8 +21,8 @@ import java.util.Optional;
 import java.util.function.Function;
 
 /**
- * The texts of every code of {@link RefusalCode}: its message and its remedy
- * (DEC-0043), and the calls the remedy names.
+ * The texts of every code of {@link RefusalCode}: its message and its remedy,
+ * and the calls the remedy names.
  *
  * <h2>The texts are in the bundles, and this table says which belongs where</h2>
  *
@@ -33,7 +33,7 @@ import java.util.function.Function;
  * service never reaches a caller, in whole or in part: the domain's refusals
  * carry no sentence at all, and a fact is one of the placeholder types the
  * declaration builds -- a call, an argument, a position, a bound -- never a
- * value the caller sent (DEC-0043 R18).
+ * value the caller sent.
  *
  * <h2>Steps are named in the vocabulary of the surface</h2>
  *
@@ -213,7 +213,7 @@ public final class RefusalCatalogue {
      *
      * <p>Every remedy is the act to perform, phrased as what to do. A caller
      * that is a model carries out an instruction more reliably than it
-     * inverts a prohibition (DEC-0042, DEC-0043 R21).
+     * inverts a prohibition.
      */
     private static Map<RefusalCode, Entry> declare() {
         Map<RefusalCode, Entry> declared = new EnumMap<>(RefusalCode.class);

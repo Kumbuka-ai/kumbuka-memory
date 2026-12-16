@@ -84,7 +84,7 @@ import java.util.Optional;
  *
  * <h2>Authenticated exactly as the generic surface is</h2>
  *
- * The same bearer token, validated by this service (ADR-0034), and the acting
+ * The same bearer token, validated by this service, and the acting
  * identity derived from it by the same {@link CallerActor}. No argument of any
  * tool names an author, so none can forge one.
  *
@@ -159,7 +159,7 @@ public class McpAdapter {
             case "tools/list" -> result(id, new ToolListPayload(McpTools.declared()));
             case "tools/call" -> call(id, request);
             // The method that arrived is the caller's input and is never
-            // repeated; the answer names the methods there are (DEC-0043 R19).
+            // repeated; the answer names the methods there are.
             default -> error(id, METHOD_NOT_FOUND, Texts.protocol().methods());
         };
     }
@@ -181,7 +181,7 @@ public class McpAdapter {
             // Not a refusal of a call but a call that does not exist: the
             // protocol answers it as an error of the request, with the tools
             // there are under error.data.accepts and never the name that
-            // arrived (C4.3, DEC-0043 R19). A name that is absent or no text
+            // arrived. A name that is absent or no text
             // names no tool either, and is answered alike: it once
             // became the word null, a tool name nobody sent.
             return error(id, INVALID_PARAMS, Texts.protocol().toolUnknown(),

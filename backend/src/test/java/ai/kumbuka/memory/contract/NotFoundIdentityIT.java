@@ -27,8 +27,8 @@ import static ai.kumbuka.memory.contract.Mcp.args;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * {@code NOT_FOUND} is one answer, byte for byte, whatever its cause (C8.4,
- * DEC-0042): an entry that is not there, a scope the caller may not see, and
+ * {@code NOT_FOUND} is one answer, byte for byte, whatever its cause:
+ * an entry that is not there, a scope the caller may not see, and
  * an address no scope answers to.
  *
  * <p>Three addresses, each well formed: a key nothing was laid down under in

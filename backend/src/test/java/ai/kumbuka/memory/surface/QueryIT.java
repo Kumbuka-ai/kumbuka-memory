@@ -141,7 +141,7 @@ class QueryIT {
             .isNotBlank();
         assertThat(page.jsonPath().getMap("$"))
             .as("next_cursor is the only continuation: no flag, no total, no order beside "
-                + "it, and the request is not repeated (ADR-0049)")
+                + "it, and the request is not repeated")
             .doesNotContainKeys("truncated", "total", "cursor", "order", "page_size",
                 "entries");
         assertThat(page.jsonPath().getInt("unaddressable"))
@@ -319,7 +319,7 @@ class QueryIT {
         assertThat(byContent.statusCode()).isEqualTo(400);
         assertThat(byContent.jsonPath().getString("reason")).isEqualTo("SORT_UNDECLARED");
         assertThat(byContent.jsonPath().getList("data.offenders", String.class))
-            .as("the argument, never its value (DEC-0042)")
+            .as("the argument, never its value")
             .containsExactly("sort");
     }
 
@@ -330,7 +330,7 @@ class QueryIT {
         assertThat(sideways.statusCode()).isEqualTo(400);
         assertThat(sideways.jsonPath().getString("reason"))
             .as("the two directions are the argument's value set, not an order a scope "
-                + "declares, so this is no SORT_UNDECLARED (ADR-0049)")
+                + "declares, so this is no SORT_UNDECLARED")
             .isEqualTo("ARGUMENT_INVALID");
         assertThat(sideways.jsonPath().getList("data.offenders", String.class))
             .containsExactly("direction");
@@ -354,13 +354,13 @@ class QueryIT {
 
         assertThat(answer.statusCode())
             .as("decidable without a scope: this service declares no filter fields per "
-                + "scope, so an unknown name is an unknown argument (DEC-0042)")
+                + "scope, so an unknown name is an unknown argument")
             .isEqualTo(400);
         assertThat(answer.jsonPath().getString("reason")).isEqualTo("ARGUMENT_UNKNOWN");
         assertThat(answer.jsonPath().getList("data.accepts", String.class))
             .as("a filter that is silently dropped answers with the whole set and looks "
                 + "exactly like a correct narrow one; the refusal names the arguments the "
-                + "query takes, and never the one that arrived (DEC-0043 R19)")
+                + "query takes, and never the one that arrived")
             .containsExactly("type", "text", "tag", "after", "sort", "direction", "page_size");
         assertThat(answer.asString()).doesNotContain("author");
     }

@@ -200,7 +200,7 @@ class DigestIT {
         assertThat(digest.jsonPath().getList("data.offenders", String.class))
             .as("the argument is named, because a section missing from a digest reads as "
                 + "'there are none of these' and a misspelling would answer that; the value "
-                + "is not repeated (DEC-0042)")
+                + "is not repeated")
             .containsExactly("types[1]");
         assertThat(digest.asString()).doesNotContain("decisions");
     }

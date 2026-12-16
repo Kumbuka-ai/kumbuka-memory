@@ -15,7 +15,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.List;
 
 /**
- * What a refusal's caller acts on, under {@code data} (DEC-0042). Each member
+ * What a refusal's caller acts on, under {@code data}. Each member
  * means one thing on every path; a member with no value is absent.
  *
  * @param attempted the call as the caller's surface names it; absent where the
@@ -26,7 +26,7 @@ import java.util.List;
  * @param conflictToken absent except for a stale conflict token
  * @param fields absent except for a stale conflict token
  * @param service the scheme of the service that holds the entry; absent except
- *                for a stale conflict token (DEC-0041)
+ *                for a stale conflict token
  * @param offenders absent where the refusal concerns no argument
  * @param accepts absent except where a call lists the names or values it accepts
  * @param reference absent except for an unexpected failure (C8.3)

@@ -40,8 +40,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * <h2>Why the message is also read against a literal</h2>
  *
  * The comparisons below hold for ANY message, so long as both answers carry
- * the same one — including a message of this service's own invention. DEC-0042
- * collapses the class "whether a service or the router produced the answer", so
+ * the same one — including a message of this service's own invention. The
+ * platform's refusal rules collapse the class "whether a service or the router produced the answer", so
  * the class is only closed if this service spells the message the way the other
  * hop does. That is a second expectation, and it cannot be taken from the
  * artefact it checks: the literal in {@link #PLATFORM_NOT_FOUND_MESSAGE} is
@@ -68,10 +68,7 @@ class IsolationIT {
     /**
      * The not-found message of the OTHER hop, transcribed by hand.
      *
-     * <p>Source: {@code Kumbuka-ai/platform}, {@code origin/main} at
-     * {@code 91d6a3d},
-     * {@code router/src/main/java/ai/kumbuka/router/surface/RouterException.java}
-     * line 35, constant {@code NOT_FOUND_MESSAGE}, read 2026-09-21.
+     * <p>Source: the platform router's constant {@code NOT_FOUND_MESSAGE}.
      *
      * <p>Typed out rather than imported from
      * {@code Payloads.RefusalPayload.NOT_FOUND_MESSAGE}: an expectation read from the

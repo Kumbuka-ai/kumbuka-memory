@@ -18,8 +18,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * the declaration names them under {@code rule_carrying} (C5.8).
  *
  * <p>The expectation is written here by hand from the clause of the service
- * contract (platform-specs code-conventions/service-contract.md, C5.8 as of
- * 2026-12-14), which names memory's three: an entry of type constraint, an
+ * contract (the platform service contract, C5.8), which names memory's three: an entry of type constraint, an
  * entry of type convention, and the digest. It is never read off
  * {@link SurfaceDeclaration#RULE_CARRYING}: a check against the constant
  * would pass whatever the constant held.

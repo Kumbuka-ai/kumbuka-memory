@@ -6,9 +6,9 @@ General Public License v3.0 only. See the LICENSE file in the
 repository root for the full licence text.
 -->
 
-# Roles and permissions in the community edition
+# Roles and permissions in the memory service
 
-This document is for whoever runs the community edition. It says which role an account needs to
+This document is for whoever runs the memory service. It says which role an account needs to
 reach memory, what each role allows, and how a refused call is answered. How the check is built
 into the service is described for developers in [permission-check.md](permission-check.md).
 
@@ -96,9 +96,9 @@ yields no facts, and is answered `NOT_FOUND` as above.
 
 The service logs a refusal by its code, never by who was refused.
 
-## 6. Known limits of the community edition
+## 6. Known limits of this service
 
-These are limits of the community edition, by design:
+These are limits of this service, by design:
 
 - **No roles per scope.** A role applies tenant-wide, in every shared scope the account sees.
   An account that may write in one shared scope may write in every shared scope it sees.
@@ -111,4 +111,4 @@ These are limits of the community edition, by design:
 - **No filter per tool or agent.** A token carries all the roles of its account that its client
   maps, so an assistant connected through that client can do everything the account can.
 
-The enterprise edition carries roles per scope through groups.
+A downstream composition build may carry roles per scope through groups.

@@ -231,7 +231,7 @@ class AssistantRefusalIT {
 
         Mcp.Result read = Mcp.call(READ, args("address", ADDRESS));
         assertThat(refusal.map("data.fields"))
-            .as("DEC-0041: the entry as this caller's own read would answer it")
+            .as("the entry as this caller's own read would answer it")
             .isEqualTo(read.map("fields"));
         assertThat(refusal.string("data.conflict_token"))
             .isEqualTo(read.string("conflict_token"));
@@ -359,8 +359,7 @@ class AssistantRefusalIT {
     @Test
     @TestSecurity(user = SubstrateDatabaseResource.PROBE_SUBJECT, roles = "owner")
     void an_undeclared_argument_is_refused_by_name_at_the_top_and_inside_fields() {
-        // Answered with the declared names, never with the one that arrived
-        // (DEC-0043 R19).
+        // Answered with the declared names, never with the one that arrived.
         Mcp.Result top = Mcp.call(READ, args("address", ADDRESS, "colour", "red"));
         assertRefusal(top, "ARGUMENT_UNKNOWN", READ, Map.of("call", READ,
             "list", String.join(", ", Contract.argumentsOf(READ).top().keySet())));
@@ -412,7 +411,7 @@ class AssistantRefusalIT {
 
     /**
      * A page size of the wrong kind is not {@code ARGUMENT_INVALID}: every page
-     * size the verb cannot take is {@code PAGE_SIZE_REJECTED} (ADR-0049), on
+     * size the verb cannot take is {@code PAGE_SIZE_REJECTED}, on
      * this surface as on the generic one.
      */
     @Test
