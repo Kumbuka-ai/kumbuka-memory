@@ -56,12 +56,17 @@ import static org.assertj.core.api.Assertions.assertThat;
  * <p>The failures are planted in the process, by CDI alternatives: a
  * withdrawal and an identity that break, a commit and a second read that
  * fail. The conformance kit's {@code UnexpectedFailureProbe} forces its
- * failure from outside, by stopping the database under the image; in this
- * service that failure ends in the permission check's source of facts, which
- * answers 401 before an adapter is reached (a defect of
- * kumbuka-security-quarkus, reported with the kit's adoption). The planted
- * failures reach the adapters' catch-all, the failing commit and second read
- * among them, which no black-box form reaches.
+ * failure from outside, by stopping the database under the image, and
+ * measures a read on both surfaces: the status, the code, the call under
+ * {@code data.attempted}, a fresh reference, and one line at ERROR without a
+ * stack trace or the failure's message. What it does not measure stays here:
+ * the line names the class names of the failure and its causes and receives
+ * no exception object; the message is the contract's pattern and repeats no
+ * address and no scope the caller sent; a failed write changes nothing; the
+ * call is named as the assistant surface names it under
+ * {@code Kumbuka-Surface: assistant}; a failure before the call reaches the
+ * domain, in the identity; a route nobody serves logs nothing as a failure;
+ * and the failing commit and second read, which no black-box form reaches.
  *
  * <p>RED STATE, observed 2026-10-29 with the REST catch-all unregistered: the
  * withdrawal that fails below the generic surface answered without the
