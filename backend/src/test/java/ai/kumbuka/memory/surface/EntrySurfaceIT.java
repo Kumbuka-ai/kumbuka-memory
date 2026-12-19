@@ -17,6 +17,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.Map;
+
 import static ai.kumbuka.memory.surface.SurfaceFixture.API;
 import static ai.kumbuka.memory.surface.SurfaceFixture.call;
 import static ai.kumbuka.memory.surface.SurfaceFixture.fields;
@@ -98,9 +100,8 @@ class EntrySurfaceIT {
 
         assertThat(created.jsonPath().getList("next.call", String.class))
             .as("every answer about an object names the calls open to this caller "
-                + "(REQ-0152 via DEC-0040), each with the complete address")
-            .containsExactlyInAnyOrder("read " + ADDRESS, "update " + ADDRESS,
-                "withdraw " + ADDRESS);
+                + "(REQ-0152 via DEC-0040), each by its REST verb name on REST (C6.2)")
+            .containsExactlyInAnyOrder("read", "update", "withdraw");
         assertThat(created.jsonPath().getList("next.does", String.class))
             .allSatisfy(does -> assertThat(does).isNotBlank());
     }
@@ -310,11 +311,60 @@ class EntrySurfaceIT {
         assertThat(withdrawn.jsonPath().getList("next.call", String.class))
             .as("and the answer says what is open next, which after a destroy is laying "
                 + "a new entry down at the freed address")
-            .containsExactly("create memory://" + SCOPE + "/decision");
+            .containsExactly("create");
 
         assertThat(call().get(item).statusCode())
             .as("and the entry is gone")
             .isEqualTo(404);
+    }
+
+    /**
+     * The body of a withdrawal is read closed like every other REST body
+     * (C7.8): on REST a withdrawal takes its address from the path and its
+     * conflict token from {@code If-Match}, so its body declares nothing, and
+     * a member in it is refused with {@code ARGUMENT_UNKNOWN} and an empty
+     * {@code accepts}, never read and dropped. The entry stays.
+     */
+    @Test
+    void withdraw_refuses_a_body_member_it_does_not_declare() {
+        String token = create(KEY, "decision", "postgres").jsonPath()
+            .getString("conflict_token");
+        String item = API + "/" + SCOPE + "/decision/storage-engine";
+
+        Response answer = call().header("If-Match", token)
+            .body(Map.of("reason", "zqmark"))
+            .post(item + ":withdraw");
+
+        assertThat(answer.statusCode()).as("%s", answer.asString()).isEqualTo(400);
+        assertThat(answer.jsonPath().getString("reason")).as("%s", answer.asString())
+            .isEqualTo("ARGUMENT_UNKNOWN");
+        assertThat(answer.jsonPath().getList("data.accepts", String.class))
+            .as("a withdrawal on REST declares no body member").isEmpty();
+        assertThat(answer.asString()).doesNotContain("zqmark");
+        assertThat(call().get(item).statusCode())
+            .as("and the entry was not withdrawn").isEqualTo(200);
+    }
+
+    /**
+     * A body that is not a JSON object is refused on a withdrawal as on a
+     * create.
+     */
+    @Test
+    void withdraw_refuses_a_body_that_is_no_object_as_create_does() {
+        String token = create(KEY, "decision", "postgres").jsonPath()
+            .getString("conflict_token");
+        String item = API + "/" + SCOPE + "/decision/storage-engine";
+
+        Response onCreate = call().body("[1]").post(API + "/" + SCOPE + "/decision");
+        Response onWithdraw = call().header("If-Match", token).body("[1]")
+            .post(item + ":withdraw");
+
+        assertThat(onWithdraw.statusCode()).as("%s", onWithdraw.asString())
+            .isEqualTo(onCreate.statusCode());
+        assertThat(onWithdraw.jsonPath().getString("reason")).as("%s", onWithdraw.asString())
+            .isEqualTo(onCreate.jsonPath().getString("reason"));
+        assertThat(call().get(item).statusCode())
+            .as("and the entry was not withdrawn").isEqualTo(200);
     }
 
     // ==================================================================

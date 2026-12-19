@@ -20,8 +20,10 @@ import ai.kumbuka.memory.surface.SurfaceDeclaration;
 import ai.kumbuka.memory.surface.SurfaceException;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -49,7 +51,9 @@ import java.util.regex.Pattern;
  * Where the refusal concerns an entry this caller may see, also its
  * {@code state} and {@code next}: the calls the remedy names, each kept only
  * if it would succeed for this caller, judged from the same permissions of the
- * caller that decide an answer's {@code next}. A stale conflict token additionally
+ * caller that decide an answer's {@code next}; except on {@code SCOPE_READ_ONLY},
+ * whose row of the shared code table (C8.7) names no member beside
+ * {@code attempted}. A stale conflict token additionally
  * carries the entry as this caller's own read would answer it (DEC-0041).
  * {@code NOT_FOUND} carries no {@code data} at all, on this surface as on the
  * generic one, so that its three causes cannot be told apart (C8.4).
@@ -62,6 +66,16 @@ import java.util.regex.Pattern;
  * word one differently.
  */
 public final class AssistantRefusals {
+
+    /**
+     * The refusals that carry nothing under {@code data} but {@code attempted},
+     * even where they concern an entry this caller may see: their row of the
+     * shared code table (C8.7) names no member. A caller whose permissions of
+     * this service are read permissions only is told by the message what it
+     * may do instead; the entry's state and the calls open on it are the
+     * same whatever it tries to write.
+     */
+    private static final Set<RefusalCode> ATTEMPTED_ALONE = EnumSet.of(RefusalCode.SCOPE_READ_ONLY);
 
     /** An offender as the domain names it: an argument, or one of its elements. */
     private static final Pattern OFFENDER = Pattern.compile("([a-z_]+)(?:\\[(\\d+)])?");
@@ -200,6 +214,9 @@ public final class AssistantRefusals {
     private static RefusalDataPayload detail(AssistantVerb verb, RefusalCatalogue.Entry reason,
                                              Optional<EntryView> seen) {
         RefusalDataPayload data = RefusalDataPayload.attempting(verb.call());
+        if (ATTEMPTED_ALONE.contains(reason.code())) {
+            return data;
+        }
         return seen.map(entry -> data.seeing(entry.state(),
                 Payloads.NextPayload.of(remedyOn(verb, reason, entry))))
             .orElse(data);

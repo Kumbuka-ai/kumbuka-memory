@@ -24,8 +24,10 @@ import java.util.Locale;
  * {@code fields}, the conflict token beside them, the next steps beside both
  * (DEC-0040) — with one difference, and it is the reason these are records of
  * their own rather than the generic ones: {@code next} names calls of THIS
- * surface. The generic answer offers {@code read memory://…}; an assistant
- * that called that would be calling something this surface does not carry.
+ * surface. The generic answer names the REST verb alone ({@code read},
+ * {@code update}, {@code withdraw}); an assistant that called that would be
+ * calling something this surface does not carry, so here {@code next} names
+ * the tool ({@code memory_read} and its kin).
  *
  * <p>The fields of an entry go through {@link Payloads.EntryFieldsPayload#of}, the
  * one projection of a stored entry, so the two surfaces cannot come to answer
@@ -51,21 +53,20 @@ public final class AssistantPayloads {
     }
 
     /**
-     * A page of entries, with every reason it might not be the whole set.
+     * A page of entries.
      *
      * <p>The same members as on the generic surface
-     * ({@link Payloads.PagePayload}): {@code objects}, {@code next_cursor}
-     * absent on the last page, and {@code unaddressable}.
+     * ({@link Payloads.PagePayload}): {@code objects}, and {@code next_cursor}
+     * absent on the last page (C9.2).
      */
     public record AssistantPagePayload(
         @JsonProperty("objects") List<AssistantEntryPayload> objects,
-        @JsonProperty("next_cursor") @Nullable String nextCursor,
-        @JsonProperty("unaddressable") long unaddressable) {
+        @JsonProperty("next_cursor") @Nullable String nextCursor) {
 
         public static AssistantPagePayload of(EntryListing listing) {
             return new AssistantPagePayload(
                 listing.page().objects().stream().map(AssistantEntryPayload::of).toList(),
-                listing.page().nextCursor().orElse(null), listing.unaddressable());
+                listing.page().nextCursor().orElse(null));
         }
     }
 

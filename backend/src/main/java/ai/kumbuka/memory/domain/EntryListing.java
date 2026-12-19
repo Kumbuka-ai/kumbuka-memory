@@ -8,16 +8,14 @@
 package ai.kumbuka.memory.domain;
 
 /**
- * What a query of entries answers: the page, and how many entries of the scope
- * no page can show.
+ * What a query of entries answers: the page.
  *
- * <p>The page is the platform's {@link Page}, the same in every service. The
- * count beside it is this service's own: an entry whose key carries no
- * selector has no address on the surface, so it cannot be listed, and a
- * listing that dropped it silently would be lying about its own completeness.
+ * <p>The page is the platform's {@link Page}, the same in every service, and
+ * a page is exactly its objects and the cursor of the next one (C9.2). An
+ * entry whose key carries no selector has no address on the surface and is
+ * on no page; the digest of the scope counts it ({@link DigestView}).
  *
- * @param page          the page, in the order the query asked for
- * @param unaddressable how many entries of the scope this surface cannot show
+ * @param page the page, in the order the query asked for
  */
-public record EntryListing(Page<EntryView> page, long unaddressable) {
+public record EntryListing(Page<EntryView> page) {
 }

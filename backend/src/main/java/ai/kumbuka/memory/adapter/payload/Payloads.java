@@ -21,6 +21,7 @@ import ai.kumbuka.memory.surface.AssistantVerb;
 import ai.kumbuka.memory.surface.SurfaceException;
 import ai.kumbuka.memory.surface.RefusalCatalogue;
 import ai.kumbuka.memory.surface.RefusalCode;
+import ai.kumbuka.memory.surface.SurfaceDeclaration;
 import ai.kumbuka.memory.surface.SurfaceException;
 import ai.kumbuka.memory.surface.Texts;
 import ai.kumbuka.memory.surface.VerbSurface;
@@ -91,6 +92,15 @@ public final class Payloads {
      *               which the verb refuses
      */
     public record UpdateRequestPayload(@JsonProperty("fields") @Nullable EntryFieldsPayload fields) {
+    }
+
+    /**
+     * The body of a {@code withdraw} on REST, which declares no member: the
+     * address is the path and the conflict token the {@code If-Match} header.
+     * Read closed all the same, so that a member sent in it is refused rather
+     * than dropped (C7.8).
+     */
+    public record WithdrawRequestPayload() {
     }
 
     /**
@@ -230,21 +240,19 @@ public final class Payloads {
      * member with no value, so that "is there more" has one spelling and not
      * two.
      *
-     * <p>{@code unaddressable} is not padding. An entry whose key carries no
-     * selector has no address on this surface, so it cannot be listed — and a
-     * listing that dropped it silently would be lying about its own
-     * completeness. {@code create} refuses such a key, so a non-zero number
-     * here is a statement about data that arrived from somewhere else.
+     * <p>Nothing else: a page is exactly {@code objects} and
+     * {@code next_cursor} (C9.2). An entry whose key carries no selector has
+     * no address on this surface and is listed by no page; the digest of the
+     * scope counts it ({@link DigestPayload}).
      */
     public record PagePayload(
         @JsonProperty("objects") List<ListedEntryPayload> objects,
-        @JsonProperty("next_cursor") @Nullable String nextCursor,
-        @JsonProperty("unaddressable") long unaddressable) {
+        @JsonProperty("next_cursor") @Nullable String nextCursor) {
 
         public static PagePayload of(EntryListing listing) {
             return new PagePayload(
                 listing.page().objects().stream().map(ListedEntryPayload::of).toList(),
-                listing.page().nextCursor().orElse(null), listing.unaddressable());
+                listing.page().nextCursor().orElse(null));
         }
     }
 
@@ -266,11 +274,10 @@ public final class Payloads {
         public static WithdrawnPayload of(MemoryService.Withdrawn withdrawn) {
             String address = withdrawn.address().canonical();
             List<NextPayload> next = List.of(withdrawn.addressReleased()
-                ? new NextPayload(
-                    "create memory://" + withdrawn.address().scope() + "/"
-                        + withdrawn.address().selector(),
+                ? new NextPayload(SurfaceDeclaration.restName(AssistantVerb.CREATE),
                     Texts.next().genericAfterRelease())
-                : new NextPayload("read " + address, Texts.next().genericAfterRetirement()));
+                : new NextPayload(SurfaceDeclaration.restName(AssistantVerb.READ),
+                    Texts.next().genericAfterRetirement()));
 
             return new WithdrawnPayload(address,
                 withdrawn.outcome().name().toLowerCase(Locale.ROOT),

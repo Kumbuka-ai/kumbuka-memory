@@ -19,6 +19,7 @@ import ai.kumbuka.memory.domain.MemoryException;
 import ai.kumbuka.memory.domain.MemoryService;
 import ai.kumbuka.memory.domain.NextStep;
 import ai.kumbuka.memory.domain.EntryListing;
+import ai.kumbuka.memory.domain.PageCursor;
 import ai.kumbuka.memory.domain.PageRequest;
 import ai.kumbuka.memory.domain.Patch;
 import ai.kumbuka.memory.tenancy.TenantBound;
@@ -86,6 +87,14 @@ public class VerbSurface {
     @Transactional
     public Answer create(Actor actor, String scope, String selector, NewEntry values,
                          IdempotencyKey key) {
+        // The key's form is argument form, decided before the scope (C1.3):
+        // a key a ledger cannot hold is refused, never shortened (C10.4).
+        if (!key.wellFormed()) {
+            throw SurfaceException.invalid(ArgumentPath.of(AssistantVerb.CREATE
+                .declaredName(AssistantVerb.Names.IDEMPOTENCY_KEY)
+                .orElseThrow(() -> new IllegalStateException(
+                    "create declares no argument " + AssistantVerb.Names.IDEMPOTENCY_KEY))));
+        }
         EntryAddress address = AddressParser.ofKey(scope, values.key());
         AddressParser.requireAgreement(selectorOf(selector), address);
         AddressParser.requireWritableSelector(address);
@@ -165,6 +174,15 @@ public class VerbSurface {
             // reads as "there is nothing of that kind here".
             AddressParser.parse(scope, selector, "x");
         }
+        // The cursor's form is decided here, before the scope (C1.3): it is
+        // decidable without one, so an unreadable cursor answers
+        // CURSOR_MALFORMED on a scope the caller cannot see as on one it can,
+        // and says nothing about the scope. Its binding to the scope is
+        // decided by MemoryService once the scope is resolved.
+        String after = asked.page().after();
+        if (after != null) {
+            PageCursor.decode(after);
+        }
         return memory.query(actor, scope, selector,
             new MemoryService.Narrowing(asked.type(), asked.text(), asked.tag()), asked.page());
     }
@@ -221,17 +239,19 @@ public class VerbSurface {
      * else can move.
      */
     public static List<NextStep> nextFor(EntryView entry) {
-        String address = entry.address().canonical();
         List<NextStep> next = new ArrayList<>();
         NextStepTexts texts = Texts.next();
         if (SurfaceDeclaration.openOn(AssistantVerb.READ, entry)) {
-            next.add(new NextStep("read " + address, texts.genericRead()));
+            next.add(new NextStep(SurfaceDeclaration.restName(AssistantVerb.READ),
+                texts.genericRead()));
         }
         if (SurfaceDeclaration.openOn(AssistantVerb.UPDATE, entry)) {
-            next.add(new NextStep("update " + address, texts.genericUpdate()));
+            next.add(new NextStep(SurfaceDeclaration.restName(AssistantVerb.UPDATE),
+                texts.genericUpdate()));
         }
         if (SurfaceDeclaration.openOn(AssistantVerb.WITHDRAW, entry)) {
-            next.add(new NextStep("withdraw " + address, texts.genericWithdraw()));
+            next.add(new NextStep(SurfaceDeclaration.restName(AssistantVerb.WITHDRAW),
+                texts.genericWithdraw()));
         }
         return List.copyOf(next);
     }

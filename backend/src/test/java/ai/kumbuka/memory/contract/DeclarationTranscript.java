@@ -18,7 +18,7 @@ import java.util.Map;
  * <p>Written from the contract copy, the router's catalogue and the dispatch
  * that asked for the declaration, and never from the code that serves it.
  * This file imports nothing from the production packages, and
- * {@link DeclarationEndpointIT} holds that: an expectation drawn from the
+ * {@link DeclarationTranscriptionIT} holds that: an expectation drawn from the
  * artefact it checks is internally consistent and proves nothing. Where the
  * served declaration and this transcription differ, one of them is wrong, and
  * the difference is the finding.
@@ -134,7 +134,7 @@ final class DeclarationTranscript {
                     new Arg("sort", "string", false, "id", List.of("id", "created_at")),
                     new Arg("direction", "string", false, "asc", List.of("asc", "desc")),
                     new Arg("page_size", "integer", false, 50, List.of())),
-                "ENTRY_LISTING", List.of("objects", "next_cursor", "unaddressable"),
+                "ENTRY_LISTING", List.of("objects", "next_cursor"),
                 with("ADDRESS_MALFORMED", "KEY_MALFORMED", "TYPE_UNKNOWN",
                     "PAGE_SIZE_REJECTED", "CURSOR_MALFORMED", "CURSOR_FOREIGN",
                     "SORT_UNDECLARED")),

@@ -144,10 +144,9 @@ class QueryIT {
                 + "it, and the request is not repeated (ADR-0049)")
             .doesNotContainKeys("truncated", "total", "cursor", "order", "page_size",
                 "entries");
-        assertThat(page.jsonPath().getInt("unaddressable"))
-            .as("and how many entries of the scope this surface cannot show at all — "
-                + "zero here, because create refuses a key with no selector")
-            .isZero();
+        assertThat(page.jsonPath().getMap("$"))
+            .as("and nothing beside the objects and the continuation (C9.2)")
+            .containsOnlyKeys("objects", "next_cursor");
     }
 
     @Test

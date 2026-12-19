@@ -152,8 +152,10 @@ class PlatformDefaultRowIT {
      * <p>Three statements rather than one: an UPDATE, a DELETE and an INSERT
      * fail on three different privileges, and a probe that tried only one
      * would leave the other two resting on the assumption that V4's grant
-     * line means what it says. {@code ServiceRolePrivilegeIT} holds the grant
-     * list itself; this asserts what the absence of the grants does.
+     * line means what it says. The conformance kit's
+     * {@code ServiceRolePrivilegeProbe} holds the grant list itself, against
+     * the probe fixture's {@code database.grants}; this asserts what the
+     * absence of the grants does.
      */
     @Test
     void the_runtime_role_can_neither_change_nor_remove_nor_add_a_selection()

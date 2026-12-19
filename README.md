@@ -101,7 +101,7 @@ is a project scope, the tenant-wide global scope, or a private scope.
 predicate "not private, or written by the caller", so an entry is visible to
 its author alone. Two authors may hold the same private key side by side.
 Another author's private entry is refused exactly as an unused address is,
-on both address forms (`IsolationIT`, `AssistantRefusalIT`).
+on both address forms (`PrivateAndTechnicalAddressIT`, `AssistantRefusalIT`).
 
 **Tags.** An entry carries tags from the vocabulary its scope declares on the
 platform, read through `platform.tag_access`; this service declares none.
@@ -188,8 +188,9 @@ Each release publishes it beside the jar as
 - A request that is not a tool call (not JSON, unknown method or tool,
   `arguments` not an object) is answered as a JSON-RPC protocol error.
 - An unforeseen failure answers `UNEXPECTED_FAILURE` with a report reference
-  that stands in the log beside it. The log line carries the types and stack
-  frames of the failure, never its messages.
+  that stands in the log beside it. That log line, at ERROR, carries the
+  reference and the class names of the failure's chain of causes, never their
+  messages and no stack frames.
 - The service does not start when it could raise a reason the catalogue does
   not declare, or when a reason lacks its texts.
 

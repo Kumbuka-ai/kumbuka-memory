@@ -37,18 +37,23 @@ import static org.assertj.core.api.Assertions.assertThat;
  * created by the migration set during boot, in the order the service will do
  * it in production.
  *
- * <p>The role attributes are asserted, not assumed. Superuser or BYPASSRLS on
- * the service role would evaporate every policy in this schema silently — no
- * error, rows returned, and the rest of the suite green. They are two boolean
- * columns in the catalogue and there is no reason to learn about them from an
- * incident instead. The migrator's attributes are asserted for the same
- * reason and a second one: the chain is required to run UNDER AN UNPRIVILEGED
- * MIGRATOR, and a suite that migrated as a superuser would prove nothing
- * about the deployment that does not.
+ * <p>The start of the image on an empty database, its migration history, the
+ * owner of its schema, the attributes of the migrator and the runtime role,
+ * their ownership and their grants are measured by the conformance kit's
+ * {@code ColdStartProbe}, {@code MigratorAttributeProbe},
+ * {@code ServiceRoleConformanceProbe} and {@code ServiceRolePrivilegeProbe}
+ * against the image. This class holds what only the service can name: its
+ * tables, its policies, its trigger and the function behind it, every
+ * migration file on disk applied, and the mapping of its entities. It holds
+ * as well three statements about the database none of those probes makes:
+ * the migrator carries {@code CREATEROLE}, the migrator owns every relation of
+ * the schema, its indexes included, and every function in it, and the
+ * schema's access list carries no entry for {@code PUBLIC}. Each is read from
+ * the catalogue over the whole schema, never from a list of names here.
  */
 @QuarkusTest
 @QuarkusTestResource(value = SubstrateDatabaseResource.class, restrictToAnnotatedClass = true)
-class ColdStartIT {
+class SchemaInventoryIT {
 
     @Inject EntityManager em;
 
@@ -164,91 +169,35 @@ class ColdStartIT {
     }
 
     /**
-     * The chain ran under the unprivileged migrator.
+     * The migrator carries {@code CREATEROLE}.
      *
-     * <p>Read from the history table, which records the role each migration
-     * was installed by, rather than from the test's own configuration. The
-     * configuration says which role the suite INTENDED to migrate as; this
-     * says which one the database saw.
+     * <p>It is the one privileged thing the migration set needs: V2 creates
+     * the runtime role. Asserting it is what makes the absence of
+     * {@code SUPERUSER} and {@code BYPASSRLS} on the migrator a deliberate
+     * shape rather than an unprivileged role that happens to work.
      */
     @Test
-    void the_chain_ran_under_the_unprivileged_migrator() throws SQLException {
+    void the_migrator_carries_createrole() throws SQLException {
         try (Connection c = Db.asAdmin()) {
-            assertThat(scalar(c, """
-                SELECT coalesce(string_agg(DISTINCT installed_by, ', '), '')
-                FROM memory.flyway_schema_history WHERE version IS NOT NULL
-                """))
-                .as("every versioned migration must have been installed by the migrating "
-                    + "role and by nothing else")
-                .isEqualTo(SubstrateDatabaseResource.MIGRATOR_ROLE);
-
-            assertThat(scalar(c, "SELECT rolsuper FROM pg_roles WHERE rolname = '"
-                + SubstrateDatabaseResource.MIGRATOR_ROLE + "'"))
-                .as("a superuser migrator would additionally carry BYPASSRLS, and its own "
-                    + "DML could then never be observed failing when it forgets the "
-                    + "tenant binding")
-                .isEqualTo("f");
-
-            assertThat(scalar(c, "SELECT rolbypassrls FROM pg_roles WHERE rolname = '"
-                + SubstrateDatabaseResource.MIGRATOR_ROLE + "'"))
-                .as("and BYPASSRLS directly, which is the attribute that actually does it")
-                .isEqualTo("f");
-
             assertThat(scalar(c, "SELECT rolcreaterole FROM pg_roles WHERE rolname = '"
                 + SubstrateDatabaseResource.MIGRATOR_ROLE + "'"))
-                .as("CREATEROLE is the one privileged thing the migration set needs, and "
-                    + "asserting it is what makes the two absences above a deliberate "
-                    + "shape rather than an unprivileged role that happens to work")
+                .as("CREATEROLE is the one privileged attribute the migration set needs")
                 .isEqualTo("t");
         }
     }
 
-    /** The second acceptance criterion, against {@code pg_roles}. */
-    @Test
-    void the_migration_creates_the_service_role_with_the_attributes_that_matter()
-            throws SQLException {
-        try (Connection c = Db.asAdmin()) {
-            assertThat(scalar(c, "SELECT count(*) FROM pg_roles WHERE rolname = '"
-                + SubstrateDatabaseResource.SERVICE_ROLE + "'"))
-                .as("V2 must create the service role against an empty database, so that a "
-                    + "cold start needs no manual step")
-                .isEqualTo("1");
-
-            assertThat(scalar(c, "SELECT rolsuper FROM pg_roles WHERE rolname = '"
-                + SubstrateDatabaseResource.SERVICE_ROLE + "'"))
-                .as("a superuser bypasses row-level security unconditionally: the policies "
-                    + "in V3 would exist and do nothing")
-                .isEqualTo("f");
-
-            assertThat(scalar(c, "SELECT rolbypassrls FROM pg_roles WHERE rolname = '"
-                + SubstrateDatabaseResource.SERVICE_ROLE + "'"))
-                .as("BYPASSRLS is the same evaporation by a different attribute")
-                .isEqualTo("f");
-
-            assertThat(scalar(c, "SELECT rolcreaterole FROM pg_roles WHERE rolname = '"
-                + SubstrateDatabaseResource.SERVICE_ROLE + "'"))
-                .as("and the runtime role creates no roles — the one privileged act in "
-                    + "this repository belongs to the migrator alone")
-                .isEqualTo("f");
-        }
-    }
-
     /**
-     * The third acceptance criterion: ownership, of everything.
+     * The migrator owns every relation of the schema, its indexes included,
+     * and every function in it.
      *
      * <p>An owner can drop a policy and disable row-level security, and
-     * {@code FORCE} does not stop it — it only subjects the owner to the
-     * policies while they exist. So the question of who owns these two tables
-     * is the question of whether the runtime role can switch off its own
-     * isolation, and the answer has to be read from the catalogue rather than
-     * inferred from the absence of a callback.
-     *
-     * <p>Indexes and the function are asked about separately because they are
-     * different catalogue objects: an index is a relation and shows up in
-     * {@code pg_class}, a function does not.
+     * {@code FORCE} does not stop it. An index is a relation and shows up in
+     * {@code pg_class}; a function does not, so it is asked about in
+     * {@code pg_proc}. Both questions run over the whole schema: an object a
+     * later migration adds is asked about without this test naming it.
      */
     @Test
-    void the_migrator_owns_the_schema_every_relation_in_it_and_the_function()
+    void the_migrator_owns_every_relation_index_and_function_of_the_schema()
             throws SQLException {
         try (Connection c = Db.asAdmin()) {
             assertThat(scalar(c, """
@@ -260,78 +209,69 @@ class ColdStartIT {
                   AND c.relkind IN ('r','v','m','S','p','i','I')
                   AND pg_get_userbyid(c.relowner) <> '%s'
                 """.formatted(SubstrateDatabaseResource.MIGRATOR_ROLE)))
-                .as("the migrator creates and keeps every relation in this schema — both "
-                    + "tables, every index, and the Flyway history table. An object handed "
+                .as("the migrator creates and keeps every relation in this schema: every "
+                    + "table, every index and the Flyway history table. An object handed "
                     + "to the runtime role would hand it that object's whole privilege set "
-                    + "with no grant anywhere to show for it, and on these two tables it "
-                    + "would also hand it the DDL that removes the policies")
+                    + "with no grant anywhere to show for it")
                 .isEmpty();
 
-            assertThat(scalar(c, "SELECT pg_get_userbyid(nspowner) FROM pg_namespace "
-                + "WHERE nspname = 'memory'"))
-                .as("the schema itself is an owned object too, and the owner is what "
-                    + "decides whether the runtime role can add a table to its own "
-                    + "entitlement")
-                .isEqualTo(SubstrateDatabaseResource.MIGRATOR_ROLE);
+            assertThat(scalar(c, "SELECT count(*) FROM pg_class c "
+                + "JOIN pg_namespace n ON n.oid = c.relnamespace "
+                + "WHERE n.nspname = 'memory' AND c.relkind IN ('i','I')"))
+                .as("the schema carries indexes at all, so that the ownership above "
+                    + "covers some rather than none")
+                .isNotEqualTo("0");
 
-            assertThat(scalar(c, "SELECT pg_get_userbyid(p.proowner) FROM pg_proc p "
+            assertThat(scalar(c, """
+                SELECT coalesce(string_agg(p.proname || ':' || pg_get_userbyid(p.proowner),
+                                           ', '), '')
+                FROM pg_proc p
+                JOIN pg_namespace n ON n.oid = p.pronamespace
+                WHERE n.nspname = 'memory'
+                  AND pg_get_userbyid(p.proowner) <> '%s'
+                """.formatted(SubstrateDatabaseResource.MIGRATOR_ROLE)))
+                .as("and every function in it, which a relation-only query misses")
+                .isEmpty();
+
+            assertThat(scalar(c, "SELECT count(*) FROM pg_proc p "
                 + "JOIN pg_namespace n ON n.oid = p.pronamespace "
-                + "WHERE n.nspname = 'memory' "
-                + "AND p.proname = 'content_relation_acyclic_supersedes'"))
-                .as("and so is the function behind the acyclicity trigger, which a "
-                    + "relation-only query would have missed entirely")
-                .isEqualTo(SubstrateDatabaseResource.MIGRATOR_ROLE);
+                + "WHERE n.nspname = 'memory'"))
+                .as("the schema carries a function at all, so that the ownership above "
+                    + "covers one rather than none")
+                .isNotEqualTo("0");
         }
     }
 
     /**
-     * The fifth acceptance criterion: no PUBLIC anywhere in the schema's own
-     * access list.
+     * The schema's access list carries no entry for {@code PUBLIC}.
      *
-     * <p>A schema PostgreSQL created and nobody touched carries a null ACL,
-     * which reads as "the default" — and the default for a schema is that its
-     * owner holds everything and PUBLIC holds nothing. V1 revokes from PUBLIC
-     * explicitly anyway, which materialises the ACL. Either shape is correct
-     * and the assertion is written to accept both: what must not appear is an
-     * entry granting PUBLIC something.
+     * <p>An untouched schema carries a null access list, which reads as the
+     * default, and the default grants {@code PUBLIC} nothing on a schema. V1
+     * revokes from {@code PUBLIC} explicitly anyway, which materialises the
+     * list. What must not appear is an entry granting {@code PUBLIC}
+     * something; and the list must carry entries at all, or the absence is an
+     * unread column rather than an absence.
      */
     @Test
     void the_schema_grants_nothing_to_public() throws SQLException {
         try (Connection c = Db.asAdmin()) {
             // An access-list item reads `grantee=privileges/grantor`, and the
-            // grantee of a PUBLIC grant is the empty string — so a PUBLIC item
-            // is one whose text begins with '='. Searching the whole list for
-            // "=U" instead would match every named role's USAGE grant too, which
-            // is an assertion that can only ever fail.
+            // grantee of a PUBLIC grant is the empty string, so a PUBLIC item
+            // is one whose text begins with '='.
             assertThat(scalar(c, "SELECT coalesce(string_agg(acl::text, ', '), '') "
                 + "FROM pg_namespace n, unnest(n.nspacl) acl "
                 + "WHERE n.nspname = 'memory' AND acl::text LIKE '=%'"))
-                .as("no entry for PUBLIC — PUBLIC is every role in the cluster, including "
-                    + "ones created next year, so a privilege granted to it is one this "
+                .as("no entry for PUBLIC: PUBLIC is every role in the cluster, including "
+                    + "ones created later, so a privilege granted to it is one this "
                     + "schema can never take back by naming somebody")
                 .isEmpty();
 
-            // And the list is not empty, which is what makes the absence above
-            // an absence rather than an unread column: a schema nobody ever
-            // granted anything on carries a null access list and would satisfy
-            // the assertion above without it meaning anything.
             assertThat(scalar(c, "SELECT coalesce(string_agg(acl::text, ', '), '') "
                 + "FROM pg_namespace n, unnest(n.nspacl) acl WHERE n.nspname = 'memory'"))
-                .as("the access list must actually carry the two entries this chain "
-                    + "writes — the migrator as owner, and the runtime role's USAGE")
+                .as("the access list carries the entries the chain writes: the migrator "
+                    + "as owner, and the runtime role's USAGE")
                 .contains(SubstrateDatabaseResource.MIGRATOR_ROLE + "=")
                 .contains(SubstrateDatabaseResource.SERVICE_ROLE + "=U");
-        }
-    }
-
-    @Test
-    void the_service_reaches_its_own_tables_through_the_grants_it_was_given()
-            throws SQLException {
-        try (Connection c = Db.asService()) {
-            // Not as owner — as grantee. V2 names the privileges one at a time.
-            assertThat(Db.countEntries(c))
-                .as("the service role must reach its own table")
-                .isNotNegative();
         }
     }
 

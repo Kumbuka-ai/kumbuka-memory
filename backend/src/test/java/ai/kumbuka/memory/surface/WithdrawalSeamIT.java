@@ -107,9 +107,7 @@ class WithdrawalSeamIT {
                 + "rather than inferred from the word the edition returned — this "
                 + "edition's tombstone leaves the key free, which an inference from "
                 + "'tombstoned' would have got wrong")
-            .containsExactly(released
-                ? "create memory://" + SCOPE + "/decision"
-                : "read memory://" + SCOPE + "/decision/storage-engine");
+            .containsExactly(released ? "create" : "read");
 
         Response afterwards = call()
             .body(SurfaceFixture.fields("key", KEY, "type", "decision", "content", "again"))

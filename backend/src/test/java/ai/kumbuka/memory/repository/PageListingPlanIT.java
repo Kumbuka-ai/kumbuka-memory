@@ -63,8 +63,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * {@link #PAGE} — the rows a node returned plus the rows its filter removed.
  * A sort would read the whole selector, 3000 rows, before it returned one.
  *
- * <p>The count of unaddressable entries every page carries is held to the
- * same bound.
+ * <p>The count of the entries no page can address, which the digest carries,
+ * is held to the same bound.
  *
  * <h2>The red run this probe was built against, observed on 2026-10-13</h2>
  *
@@ -173,12 +173,16 @@ class PageListingPlanIT {
     }
 
     /**
-     * The count of unaddressable entries every page carries reads none of
-     * the scope's ordinary entries.
+     * The count of the entries no page can address, which the digest of a
+     * scope carries, reads none of the scope's ordinary entries. A page no
+     * longer carries it (C9.2); the statement is the repository's
+     * {@code unaddressableIn}, as the digest prepares it.
      */
     @Test
-    void the_count_a_page_carries_reads_no_ordinary_entry() throws SQLException {
-        List<String> sql = statementsOf("decision", SortKey.ID, SortKey.Direction.ASC, null);
+    void the_count_of_what_no_page_can_address_reads_no_ordinary_entry() throws SQLException {
+        RecordedStatements.start();
+        entries.unaddressableIn(UUID.fromString(SCOPE), CALLER);
+        List<String> sql = RecordedStatements.recorded();
 
         String plan = explain(statement(sql, "count("), List.of(TENANT, SCOPE, CALLER));
 

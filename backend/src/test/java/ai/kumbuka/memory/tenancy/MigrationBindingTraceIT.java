@@ -9,18 +9,13 @@ package ai.kumbuka.memory.tenancy;
 
 import org.eclipse.microprofile.config.ConfigProvider;
 import org.flywaydb.core.Flyway;
-import org.flywaydb.core.api.FlywayException;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
-import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
@@ -33,7 +28,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Witnesses the tenant-binding Flyway callback.
+ * Witnesses the tenant-binding Flyway callback where the conformance kit
+ * cannot: the line a run leaves, naming the tenant it bound, and a binding
+ * that cannot be applied stopping the migration.
+ *
+ * <p>That every command the migrator runs inside a migration sees the tenant
+ * the service is bound to is measured by the kit's
+ * {@code MigrationCallbackWitnessProbe} against the image, with an event
+ * trigger in the database. A binding that fails needs a connection the
+ * database refuses for the callback alone, which no black-box form reaches.
  *
  * <h2>Why this needs its own test</h2>
  *
@@ -64,7 +67,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * cannot un-register one. Driving Flyway against a container of this test's
  * own is what makes the negative case reachable at all.
  */
-class MigrationCallbackWitnessIT {
+class MigrationBindingTraceIT {
 
     private static final String MIGRATOR = "witness_migrator";
     private static final String MIGRATOR_PASSWORD = "test-only-witness-password";
@@ -95,95 +98,11 @@ class MigrationCallbackWitnessIT {
     }
 
     /**
-     * The red state: without the callback, the migration carrying DML fails.
+     * A run can be SHOWN to have bound its tenant.
      *
-     * <p>It fails at the policy, and the message says so. That is better than
-     * the alternative — writing zero rows and reporting success — because a
-     * migration that succeeds while writing nothing leaves the deployment
-     * looking healthy and the data missing.
-     */
-    @Test
-    void without_the_callback_the_dml_migration_is_refused_by_the_policy() throws SQLException {
-        String url = freshDatabase("witness_without_callback");
-
-        assertThatThrownBy(() -> migrate(url, false))
-            .as("RED STATE, observed: with the callback absent from the configuration, "
-                + "app.tenant_id is never bound, the WITH CHECK clause compares the "
-                + "incoming row against nothing, and the row cannot be written. This is "
-                + "the failure that stays invisible for as long as every migration is "
-                + "pure DDL — which, in this repository, is all of them")
-            .isInstanceOf(FlywayException.class)
-            .hasMessageContaining("row-level security");
-    }
-
-    /**
-     * The green state: with the callback registered, the same set applies and
-     * the row is there.
-     *
-     * <p>Both halves are the probe. The red state alone would hold against a
-     * migration that is broken for some other reason entirely.
-     */
-    @Test
-    void with_the_callback_the_same_migration_applies_and_writes_its_row() throws SQLException {
-        String url = freshDatabase("witness_with_callback");
-        migrate(url, true);
-
-        try (Connection c = DriverManager.getConnection(url,
-                postgres.username(), postgres.password());
-             Statement s = c.createStatement();
-             ResultSet rs = s.executeQuery("SELECT key FROM memory.memory ORDER BY key")) {
-            var found = new ArrayList<String>();
-            while (rs.next()) {
-                found.add(rs.getString(1));
-            }
-            assertThat(found)
-                .as("and with it registered the write lands — so the refusal above was the "
-                    + "missing callback and not a broken migration")
-                .containsExactly("witness-entry");
-        }
-    }
-
-    /**
-     * The other half of the witness: the application's own configuration names
-     * the callback.
-     *
-     * <p>The two cases above prove what a registered callback DOES. They drive
-     * Flyway themselves, so they would prove exactly the same thing about a
-     * service whose {@code quarkus.flyway.callbacks} line was missing
-     * altogether — which is the state the schema this model comes from is in,
-     * and the reason it is not known there whether the mechanism runs at all.
-     *
-     * <p>So the registration itself is asserted, and it is asserted against the
-     * shipped file rather than against resolved configuration: a test-profile
-     * override would otherwise be able to satisfy it, and the claim is about
-     * what a deployment boots with.
-     */
-    @Test
-    void the_application_configuration_registers_the_callback() throws IOException {
-        Path properties = Files.isRegularFile(Path.of("src/main/resources/application.properties"))
-            ? Path.of("src/main/resources/application.properties")
-            : Path.of("backend/src/main/resources/application.properties");
-
-        String configured = Files.readAllLines(properties).stream()
-            .map(String::strip)
-            .filter(line -> line.startsWith("quarkus.flyway.callbacks="))
-            .findFirst()
-            .orElse("");
-
-        assertThat(configured)
-            .as("the Quarkus Flyway extension resolves callbacks from this key by class "
-                + "name and instantiates them reflectively — it does not discover them as "
-                + "CDI beans. A callback that is written, annotated and not named here is "
-                + "never registered, with no warning and no error, and every migration "
-                + "runs without it")
-            .contains(TenantMigrationCallback.class.getName());
-    }
-
-    /**
-     * The fourth case: a run can be SHOWN to have bound its tenant.
-     *
-     * <p>The three cases above establish that the callback works and that the
-     * shipped configuration registers it. None of them lets anyone answer the
+     * <p>That the callback works and that the shipped configuration registers
+     * it is witnessed by the kit's {@code MigrationCallbackWitnessProbe}
+     * against the image. That witness does not let anyone answer the
      * question a deployment actually raises — <em>did it fire on THAT run</em>
      * — because the binding leaves nothing behind: {@code is_local = true}
      * ends it with the migration's transaction, so the database cannot be
@@ -194,7 +113,8 @@ class MigrationCallbackWitnessIT {
      * code, and an inference from code is exactly what let an unregistered
      * callback in a sibling service go unnoticed for two sprints. So the
      * callback emits one, and this case is what keeps it emitted: delete the
-     * line and this fails while the other three stay green.
+     * line and this fails while the binding that cannot be applied, below,
+     * and the kit's witness stay green.
      */
     @Test
     void a_run_leaves_a_line_that_shows_the_binding_happened() throws SQLException {
@@ -241,7 +161,7 @@ class MigrationCallbackWitnessIT {
     }
 
     /**
-     * The fifth case: a binding that cannot be applied stops the migration.
+     * A binding that cannot be applied stops the migration.
      *
      * <p>The callback wraps its failure in an unchecked exception rather than
      * swallowing it, and that choice is the whole safety property. If binding
