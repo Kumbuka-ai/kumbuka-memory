@@ -901,6 +901,27 @@
                             </execution>
                         </executions>
                     </plugin>
+                    <!--
+                        No board in this build. The profile only publishes the
+                        declaration after the suite ran in the same workspace,
+                        and that suite's board has already run with check. This
+                        build skips the tests, so the board would find only the
+                        reports of before its start and fail on probes it never
+                        ran. Outside this profile the board runs as it stands.
+                    -->
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>${exec-plugin.version}</version>
+                        <executions>
+                            <execution>
+                                <id>kumbuka-guards-board</id>
+                                <configuration>
+                                    <skip>true</skip>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
                 </plugins>
             </build>
         </profile>

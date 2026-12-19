@@ -69,6 +69,11 @@ Each names what changed on the wire or in operation and what to do about it.
 
 ### Operation
 
+- **The library release no longer runs the board entry.** The deploy with
+  `-Pdeclaration` skips the execution `kumbuka-guards-board`: it runs no tests,
+  so the board read only reports from before the build and refused the deploy
+  of the library after a green suite. The board of the suite, `mvn verify`,
+  still runs with `--check`.
 - **The migration line refuses a migrator exempt from row-level security.**
   `V12__migrator_attribute_check.sql` raises where the role Flyway connects as
   (`MEMORY_MIGRATOR_USERNAME`) is a superuser or carries `BYPASSRLS`, as `V2`
