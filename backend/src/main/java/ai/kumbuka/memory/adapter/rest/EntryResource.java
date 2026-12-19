@@ -20,7 +20,6 @@ import ai.kumbuka.memory.surface.AssistantVerb;
 import ai.kumbuka.memory.surface.CallerActor;
 import ai.kumbuka.memory.surface.SurfaceException;
 import ai.kumbuka.memory.surface.VerbSurface;
-import ai.kumbuka.memory.tenancy.TenantBound;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -107,16 +106,21 @@ import java.util.UUID;
  * by {@link SurfaceHeaderFilter} before anything is read. The header is not
  * an argument of the call and grants nothing.
  *
- * <h2>Why the class carries a transaction</h2>
+ * <h2>Why the class carries a transaction, and binds no tenant</h2>
  *
- * {@code @TenantBound} binds the tenant inside a transaction and quietly does
- * nothing outside one. Every method here calls exactly one verb of the
- * surface, which joins this transaction rather than opening its own, so the
- * binding the annotation promises now happens where it is written.
+ * Every method here calls exactly one verb of the surface, which joins this
+ * transaction rather than opening its own, so a write commits only once its
+ * answer is built, as {@code ToolTransaction} holds it for MCP. Opening the
+ * transaction reaches no database.
+ *
+ * <p>The tenant is bound by the verb surface, which is {@code @TenantBound},
+ * inside this transaction and after the method has named its call. Bound
+ * here, before the method body, the binding is the first statement of the
+ * call: with the database gone it failed before the call was named, and the
+ * catch-all answered {@code UNEXPECTED_FAILURE} without {@code data.attempted}.
  */
 @Path("/api")
 @Authenticated
-@TenantBound
 @Transactional
 @Produces(MediaType.APPLICATION_JSON)
 public class EntryResource {
