@@ -101,7 +101,7 @@ is a project scope, the tenant-wide global scope, or a private scope.
 predicate "not private, or written by the caller", so an entry is visible to
 its author alone. Two authors may hold the same private key side by side.
 Another author's private entry is refused exactly as an unused address is,
-on both address forms (`IsolationIT`, `AssistantRefusalIT`).
+on both address forms (`PrivateAndTechnicalAddressIT`, `AssistantRefusalIT`).
 
 **Tags.** An entry carries tags from the vocabulary its scope declares on the
 platform, read through `platform.tag_access`; this service declares none.
