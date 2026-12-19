@@ -14,6 +14,16 @@ Each names what changed on the wire or in operation and what to do about it.
 
 ### On the wire
 
+- **A call whose permission facts cannot be read answers
+  `UNEXPECTED_FAILURE`.** Where the scope directory behind the permission
+  check fails for an authenticated call (the database stopped, a grant of the
+  runtime role revoked), REST answers 500 `UNEXPECTED_FAILURE` with a fresh
+  reference under `data.reference`, and MCP a tool error of that code with its
+  own reference; each reference stands in one line of the log at `ERROR`, with
+  the class names of the failure and without its message. It answered 401 with
+  a `WWW-Authenticate: Bearer` challenge, as if the token had been refused, so
+  a client signed in again where it should report the reference. Comes with
+  the permission check `kumbuka-security-quarkus` 0.14.1.
 - **Every REST call refuses what it does not declare.** A query parameter on
   `create`, `update`, `withdraw`, `tag_attach`, `tag_detach` and `digest`, and
   a member of the body of `create`, `withdraw` and `digest` that the call does
