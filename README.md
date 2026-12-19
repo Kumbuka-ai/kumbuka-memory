@@ -188,8 +188,9 @@ Each release publishes it beside the jar as
 - A request that is not a tool call (not JSON, unknown method or tool,
   `arguments` not an object) is answered as a JSON-RPC protocol error.
 - An unforeseen failure answers `UNEXPECTED_FAILURE` with a report reference
-  that stands in the log beside it. The log line carries the types and stack
-  frames of the failure, never its messages.
+  that stands in the log beside it. That log line, at ERROR, carries the
+  reference and the class names of the failure's chain of causes, never their
+  messages and no stack frames.
 - The service does not start when it could raise a reason the catalogue does
   not declare, or when a reason lacks its texts.
 
