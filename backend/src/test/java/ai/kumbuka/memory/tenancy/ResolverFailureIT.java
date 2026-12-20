@@ -44,11 +44,13 @@ import static org.assertj.core.api.Assertions.assertThat;
  * and after every one of these requests the thread that served it carries no
  * binding.
  *
- * <p>RED STATE, due in the check of the commit that adds this class, which
- * still carries the copy of the filter of kit 0.1.4: the filter lets the
- * resolver's failure out before the adapters, so REST answers without the
- * call under {@code data.attempted} and MCP answers HTTP 500 instead of a
- * tool result.
+ * <p>RED STATE, observed 2026-12-20 in the check of the commit that adds this
+ * class, with the copy of the filter of kit 0.1.4: the filter let the
+ * resolver's failure out before the adapters, so
+ * {@link #over_rest_a_failing_resolver_answers_unexpected_failure_with_the_call}
+ * found null under {@code data.attempted} where {@code "read"} was due, and
+ * {@link #over_mcp_a_failing_resolver_answers_a_tool_error} found HTTP 500
+ * where a JSON-RPC answer with status 200 was due.
  */
 @QuarkusTest
 @QuarkusTestResource(value = SubstrateDatabaseResource.class, restrictToAnnotatedClass = true)
