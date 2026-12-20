@@ -14,6 +14,13 @@ Each names what changed on the wire or in operation and what to do about it.
 
 ### On the wire
 
+- **A technical failure of the tenant resolver answers `UNEXPECTED_FAILURE`.**
+  The request filter no longer lets it out before the adapters as a bare 500:
+  REST answers 500 `UNEXPECTED_FAILURE` with a fresh reference under
+  `data.reference` and the call under `data.attempted`, MCP a tool error of
+  that code instead of a failure of the transport; a refusal of the resolver
+  is still answered at the HTTP boundary. Comes with the conformance kit
+  `kumbuka-guards` 0.1.7 and its copy of `TenantRequestFilter`.
 - **A call whose permission facts cannot be read answers
   `UNEXPECTED_FAILURE`.** Where the scope directory behind the permission
   check fails for an authenticated call (the database stopped, a grant of the
