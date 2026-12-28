@@ -9,6 +9,14 @@ repository root for the full licence text.
 
 Changes a caller or an operator of the memory service notices, newest first.
 Each names what changed on the wire or in operation and what to do about it.
+One section `## X.Y.Z` per version; what is merged and not yet released stands
+under `## Unreleased`.
+
+Before the tag, the pull request that prepares the release drafts the section
+with `scripts/changelog/generate.sh --kind public` of Kumbuka-ai/workflows from
+the titles of the merged pull requests and rewrites the draft for its readers.
+The release workflow refuses a tag without its section, and the section becomes
+the text of the GitHub release.
 
 ## Unreleased
 
