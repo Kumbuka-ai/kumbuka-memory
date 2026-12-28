@@ -306,7 +306,9 @@ assertion would then pass against a schema without its policies.
   the tag, builds and scans the image, pushes
   `ghcr.io/kumbuka-ai/kumbuka-memory:{vX.Y.Z, X.Y.Z, latest}`, deploys the
   library `ai.kumbuka:kumbuka-memory:X.Y.Z` and its declaration to GitHub
-  Packages, and only then creates the GitHub release.
+  Packages, and only then creates the GitHub release, whose text is the tag's
+  section of [`CHANGELOG.md`](CHANGELOG.md). A tag without that section is
+  refused before anything is built.
 - **`docs-fragment-check.yml`** checks the documentation fragment the release
   publishes.
 
