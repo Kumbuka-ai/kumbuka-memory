@@ -1,5 +1,5 @@
 <!--
-Copyright (c) 2026 JBAConsult - Architekturberatung Johannes Bayer-Albert
+Copyright (c) 2026-2027 JBAConsult - Architekturberatung Johannes Bayer-Albert
 SPDX-License-Identifier: AGPL-3.0-only
 This file is part of Kumbuka and is licensed under the GNU Affero
 General Public License v3.0 only. See the LICENSE file in the
@@ -84,6 +84,10 @@ the text of the GitHub release.
 
 ### Operation
 
+- **Quarkus is raised from 3.33.4 to the patch version 3.33.5.1.** The
+  platform BOM now brings brotli4j 1.24.0 and parsson 1.1.9, which removes a
+  critical vulnerability in brotli4j (GHSA-x524-jrqf-vwq6) and a high one in
+  parsson (CVE-2026-9563) from the image.
 - **The library release no longer runs the board entry.** The deploy with
   `-Pdeclaration` skips the execution `kumbuka-guards-board`: it runs no tests,
   so the board read only reports from before the build and refused the deploy
