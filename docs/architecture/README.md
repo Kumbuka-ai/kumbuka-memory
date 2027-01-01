@@ -28,8 +28,7 @@ selector before the dot and the id after it (`domain/EntryAddress.java`;
 `V6__listing_order_and_selector.sql`, generated column `selector`). Its author
 is the subject of the caller's token and is never an argument of a call
 (`surface/CallerActor.java`; `application.properties`,
-`quarkus.oidc.token.principal-claim=sub`). An entry has no intermediate state:
-it is in force from the call that creates it until the call that withdraws it.
+`quarkus.oidc.token.principal-claim=sub`).
 
 What is built at this commit:
 
@@ -152,8 +151,9 @@ The arrows of the diagram are the imports between the packages at this commit.
 No package imports `platform`: the domain declares what it needs of scopes
 and tags as interfaces of its own, and `platform` implements them, as it
 implements the facts of a call for the security library; the container wires
-them in (`domain/Scopes.java`, `domain/TagVocabulary.java` and their
-documentation). The direction is acyclic except for `domain` and
+them in (the interfaces in `backend/src/main/java/ai/kumbuka/memory/domain/`
+that the classes of `backend/src/main/java/ai/kumbuka/memory/platform/`
+implement). The direction is acyclic except for `domain` and
 `repository`, which import each other: the repository maps the entities of
 the domain, and the domain services call the repositories. `tenancy` imports
 no package of the service, and `surface` imports no adapter (the imports in
@@ -295,8 +295,11 @@ renames the indexes and checks of `V1` and `V4` after their table and kind
 the entry that deletes its rows with it (`V11__entry_tag.sql`), and `V12`
 refuses a migrating role with superuser or `BYPASSRLS` and changes no object
 (`V12__migrator_attribute_check.sql`). The headers of `V6` to `V12` each state
-why the migration is additive and runs under the image before it; `V8` drops
-and re-adds two checks in one statement to widen them.
+why an image before the migration runs on unchanged against it (the paragraph
+headed "N-1" or "ADDITIVE AND N-1 COMPATIBLE" in each file); `V8` widens two
+checks by dropping and re-adding them, and `V9` renames, which no statement
+of the service reads by name (`V8__source_admits_rest.sql`,
+`V9__names_after_table_and_kind.sql`, headers).
 
 **Why the key is identity and version.** The primary key of an entry is
 `(logical_id, version)` although the community edition keeps `version` at 1
@@ -399,7 +402,7 @@ refused before anything is built (`.github/workflows/release.yml`).
 |---|---|---|
 | Unit tests (Surefire, 15 classes `*Test`) | logic, forms, the declaration and the refusal catalogue, without a database | `backend/src/test/java/ai/kumbuka/memory/` |
 | Integration tests (Failsafe, 54 classes `*IT`) | calls and stores against a real PostgreSQL 16 started through Testcontainers, with identities supplied by `@TestSecurity` | `backend/src/test/java/ai/kumbuka/memory/` (`tenancy/SubstrateDatabaseResource.java`, `realm/TestSubjectToken.java`, `backend/src/test/resources/application.properties`) |
-| Conformance kit | the static, declaration and packaged-program probes of `ai.kumbuka:kumbuka-guards-service` 0.1.7, and its black-box probes, which start the image beside a PostgreSQL 16 and a Keycloak with the kit's realms; every departure declared and reasoned | `backend/pom.xml` (executions `kumbuka-guards*`), `backend/src/test/resources/kumbuka-guards.yaml`, `backend/src/test/resources/kumbuka-guards-probe.yaml` |
+| Conformance kit | the static, declaration and packaged-program probes of `ai.kumbuka:kumbuka-guards-service` 0.1.7, and its black-box probes, which start the image beside a PostgreSQL 16 and a Keycloak with the kit's realms; the departures of this service are declared in the guard profile, each with its reason | `backend/pom.xml` (executions `kumbuka-guards*`), `backend/src/test/resources/kumbuka-guards.yaml`, `backend/src/test/resources/kumbuka-guards-probe.yaml` |
 | Compiler | NullAway as an error on every main source | `backend/pom.xml` (`maven-compiler-plugin`) |
 
 Quarkus Dev Services are switched off, because a development datasource
