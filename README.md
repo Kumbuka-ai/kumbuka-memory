@@ -1,5 +1,5 @@
 <!--
-Copyright (c) 2026 JBAConsult - Architekturberatung Johannes Bayer-Albert
+Copyright (c) 2026-2027 JBAConsult - Architekturberatung Johannes Bayer-Albert
 SPDX-License-Identifier: AGPL-3.0-only
 This file is part of Kumbuka and is licensed under the GNU Affero
 General Public License v3.0 only. See the LICENSE file in the
@@ -35,6 +35,7 @@ repository root for the full licence text.
   <a href="#how-it-works">How it works</a> ·
   <a href="#configuration">Configuration</a> ·
   <a href="#development">Development</a> ·
+  <a href="#architecture">Architecture</a> ·
   <a href="#license">License</a>
 </p>
 
@@ -287,8 +288,8 @@ The suite runs in full on every `mvn verify`, with **no opt-in profile**:
 | Layer | Runs as | What it covers |
 |---|---|---|
 | Unit tests | Surefire, `*Test` | Logic without a database. |
-| Integration tests | Failsafe, `*IT` | Every database path against a real PostgreSQL 16 started by Testcontainers, plus a Keycloak 26 realm for the token tests: row-level security, the runtime role's privileges, migrations, isolation, concurrency, both surfaces. |
-| Conformance probes | Surefire executions `kumbuka-guards*` | The static, declaration and packaged-program probes of [kumbuka-guards](https://github.com/Kumbuka-ai/kumbuka-guards), against `src/test/resources/kumbuka-guards.yaml`. |
+| Integration tests | Failsafe, `*IT` | Every database path against a real PostgreSQL 16 started by Testcontainers: row-level security, migrations, isolation, concurrency, both surfaces. The identity of a test is supplied by `@TestSecurity`, without a realm. |
+| Conformance probes | Surefire executions `kumbuka-guards*`, Failsafe execution `kumbuka-guards-probes` | The static, declaration and packaged-program probes of [kumbuka-guards](https://github.com/Kumbuka-ai/kumbuka-guards), against `src/test/resources/kumbuka-guards.yaml`; and its black-box probes, which start the image beside a PostgreSQL 16 and a Keycloak with the kit's realms, against `src/test/resources/kumbuka-guards-probe.yaml`: among them the privileges of the runtime role and the health and whoami routes. |
 
 Quarkus DevServices are disabled on purpose: a development datasource connects
 as a superuser, a superuser bypasses row-level security, and every isolation
@@ -311,6 +312,8 @@ assertion would then pass against a schema without its policies.
   refused before anything is built.
 - **`docs-fragment-check.yml`** checks the documentation fragment the release
   publishes.
+- **`pr-trailers.yml`** checks the trailers at the end of a pull request
+  description.
 
 </details>
 
@@ -332,9 +335,20 @@ backend/
         ├── application.properties
         ├── db/migration/            Flyway migrations
         └── messages/                every caller-facing text
-docs/                                roles and permissions, permission check
-.github/workflows/                   ci, release, security, docs-fragment-check
+docs/
+├── architecture/                    architecture documentation, its model (workspace.dsl) and diagrams
+├── roles-and-permissions.md         roles, permissions and refusals, for whoever runs the service
+└── permission-check.md              how the permission check is built in, for developers
+.github/workflows/                   ci, release, security, docs-fragment-check, pr-trailers
 ```
+
+## Architecture
+
+One Quarkus service with two thin adapters, REST and MCP, over one verb
+surface, domain services and a repository layer, on its own PostgreSQL schema
+isolated per tenant by row-level security, reading scopes and tags from views
+the platform publishes. The architecture documentation is in
+[docs/architecture](docs/architecture/README.md).
 
 ## Part of Kumbuka
 
